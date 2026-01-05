@@ -16,8 +16,10 @@ import { Label } from "./ui/label";
 
 export function PlayerNameModal({
   onNameSubmit,
+  onCancel,
 }: {
   onNameSubmit: (name: string) => void;
+  onCancel: () => void;
 }) {
   const [name, setName] = useState("");
 
@@ -28,7 +30,7 @@ export function PlayerNameModal({
   };
 
   return (
-    <Dialog open={true}>
+    <Dialog open={true} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Masukkan Nama Anda</DialogTitle>
@@ -45,6 +47,7 @@ export function PlayerNameModal({
             onChange={(e) => setName(e.target.value)}
             maxLength={20}
             autoFocus
+            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
           />
         </div>
         <DialogFooter>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -41,6 +42,10 @@ export default function Home() {
     setScore(0);
   };
   
+  const handleNameCancel = () => {
+    setGameState("idle");
+  };
+
   const handleGameOver = (finalScore: number) => {
     setScore(finalScore);
     setGameState("gameover");
@@ -72,7 +77,7 @@ export default function Home() {
           </div>
         )}
         {gameState === "naming" && (
-          <PlayerNameModal onNameSubmit={handleNameSet} />
+          <PlayerNameModal onNameSubmit={handleNameSet} onCancel={handleNameCancel} />
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (

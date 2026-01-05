@@ -1,4 +1,5 @@
-import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "firebase/firestore";
+
+import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, Unsubscribe } from "firebase/firestore";
 import { db } from "./config";
 
 const LEADERBOARD_COLLECTION = "leaderboard";
@@ -11,6 +12,10 @@ export interface Score {
 }
 
 export const addScoreToLeaderboard = async (userId: string, score: number) => {
+  if (!db) {
+    console.log("Mock mode: Pretending to add score for user", userId, score);
+    return;
+  }
   try {
     await addDoc(collection(db, LEADERBOARD_COLLECTION), {
       userId,
@@ -23,7 +28,12 @@ export const addScoreToLeaderboard = async (userId: string, score: number) => {
   }
 };
 
-export const getLeaderboard = (callback: (scores: Score[]) => void) => {
+export const getLeaderboard = (callback: (scores: Score[]) => void): Unsubscribe | undefined => {
+  if (!db) {
+    console.log("Mock mode: Not fetching leaderboard.");
+    callback([]);
+    return;
+  }
   const q = query(collection(db, LEADERBOARD_COLLECTION), orderBy("score", "desc"), limit(10));
   
   return onSnapshot(q, (querySnapshot) => {

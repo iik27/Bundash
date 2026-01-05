@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,6 +8,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Award } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 
+const mockScores: Score[] = [
+  { id: "1", userId: "mock-1", score: 2500, createdAt: new Date() },
+  { id: "2", userId: "mock-2", score: 2100, createdAt: new Date() },
+  { id: "3", userId: "mock-3", score: 1800, createdAt: new Date() },
+  { id: "4", userId: "mock-4", score: 1500, createdAt: new Date() },
+  { id: "5", userId: "mock-5", score: 1200, createdAt: new Date() },
+];
+
 export default function Leaderboard() {
   const [scores, setScores] = useState<Score[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,6 +23,7 @@ export default function Leaderboard() {
 
   useEffect(() => {
     if (isMockMode) {
+      setScores(mockScores);
       setLoading(false);
       return;
     }
@@ -48,30 +58,30 @@ export default function Leaderboard() {
               </div>
             ))}
           </div>
-        ) : isMockMode ? (
-            <p className="text-center text-muted-foreground p-4">Leaderboard is disabled in mock mode.</p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[50px]">Rank</TableHead>
-                <TableHead>Player</TableHead>
-                <TableHead className="text-right">Score</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {scores.map((score, index) => (
-                <TableRow key={score.id}>
-                  <TableCell className="font-medium text-lg">{index + 1}</TableCell>
-                  <TableCell>Player-{score.userId.substring(0, 6)}</TableCell>
-                  <TableCell className="text-right font-bold text-lg text-primary">{score.score}</TableCell>
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[50px]">Rank</TableHead>
+                  <TableHead>Player</TableHead>
+                  <TableHead className="text-right">Score</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-        {!isMockMode && scores.length === 0 && !loading && (
-            <p className="text-center text-muted-foreground p-4">No scores yet. Be the first!</p>
+              </TableHeader>
+              <TableBody>
+                {scores.map((score, index) => (
+                  <TableRow key={score.id}>
+                    <TableCell className="font-medium text-lg">{index + 1}</TableCell>
+                    <TableCell>Player-{score.userId.substring(0, 6)}</TableCell>
+                    <TableCell className="text-right font-bold text-lg text-primary">{score.score}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {scores.length === 0 && !loading && (
+              <p className="text-center text-muted-foreground p-4">No scores yet. Be the first!</p>
+            )}
+          </>
         )}
       </CardContent>
     </Card>

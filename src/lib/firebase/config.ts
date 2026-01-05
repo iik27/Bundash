@@ -13,17 +13,16 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-let app: FirebaseApp;
-let auth: Auth;
-let db: Firestore;
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
 
-if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
-  // Use mock instances in mock mode
-  app = {} as FirebaseApp;
-  auth = {} as Auth;
-  db = {} as Firestore;
-} else {
-  app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
+  if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+  } else {
+    app = getApp();
+  }
   auth = getAuth(app);
   db = getFirestore(app);
 }

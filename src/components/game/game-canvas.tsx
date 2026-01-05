@@ -75,22 +75,19 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   
   // Game Timer
   useEffect(() => {
-    if (!imagesLoaded || timeLeft <= 0) return;
+    if (!imagesLoaded) return;
+    if (timeLeft <= 0 && !gameOverCalledRef.current) {
+        gameOverCalledRef.current = true;
+        onGameOver(score);
+        return;
+    }
 
     const timer = setInterval(() => {
         setTimeLeft(prev => prev - 1);
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [imagesLoaded, timeLeft]);
-
-  // Game Over Handler
-  useEffect(() => {
-    if (timeLeft <= 0 && !gameOverCalledRef.current) {
-        gameOverCalledRef.current = true;
-        onGameOver(score);
-    }
-  }, [timeLeft, score, onGameOver]);
+  }, [imagesLoaded, timeLeft, onGameOver, score]);
 
   // Power-up timers
   useEffect(() => {
@@ -160,20 +157,30 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     }
 
     itemsRef.current.forEach((item, index) => {
-      // Magnet logic
-      if (isMagnetActive && item.type === 'goodBun') {
-          const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
-          const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance < 150) {
-              item.x -= dx / 20;
-              item.y -= dy / 20;
-          } else {
-              item.y += gameSpeedRef.current;
-          }
-      } else {
-          item.y += gameSpeedRef.current;
-      }
+        // Magnet logic
+        if (isMagnetActive) {
+            const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
+            const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 150) { // Magnet radius
+                if (item.type === 'goodBun') {
+                    // Attract good buns
+                    item.x += dx / 20;
+                    item.y += dy / 20;
+                } else if (item.type === 'burntBun') {
+                    // Repel burnt buns
+                    item.x -= dx / 20;
+                    item.y -= dy / 20;
+                } else {
+                    item.y += gameSpeedRef.current;
+                }
+            } else {
+                item.y += gameSpeedRef.current;
+            }
+        } else {
+            item.y += gameSpeedRef.current;
+        }
       
       const itemImage = imagesRef.current[item.type];
       if (itemImage) {
@@ -182,10 +189,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
       // Collision detection
       if (
-        item.y + item.height >= playerRef.current.y && // Bottom of item has reached top of basket
-        item.y + item.height <= playerRef.current.y + 30 && // Bottom of item is not too far past the top of the basket
-        item.x + item.width / 2 >= playerRef.current.x && // Center of item is to the right of basket's left edge
-        item.x + item.width / 2 <= playerRef.current.x + playerRef.current.width // Center of item is to the left of basket's right edge
+        item.y + item.height >= playerRef.current.y &&
+        item.y < playerRef.current.y + 20 && // Top of item is above the basket's bottom part
+        item.x + item.width > playerRef.current.x &&
+        item.x < playerRef.current.x + playerRef.current.width
       ) {
           switch (item.type) {
             case "goodBun":
@@ -237,14 +244,18 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     gameFrameRef.current++;
     animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, [score, timeLeft, activePowerUps]);
+  }, [score, timeLeft, activePowerUps, onGameOver]);
 
   useEffect(() => {
-    if (!imagesLoaded || timeLeft <= 0) {
-        cancelAnimationFrame(animationFrameId.current);
-        return;
-    };
+    if (!imagesLoaded) return;
     
+    // Reset game state when starting
+    gameOverCalledRef.current = false;
+    itemsRef.current = [];
+    setScore(0);
+    setTimeLeft(GAME_DURATION);
+    setActivePowerUps({});
+
     animationFrameId.current = requestAnimationFrame(gameLoop);
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -271,7 +282,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       currentCanvas?.removeEventListener("mousemove", handleMouseMove);
       currentCanvas?.removeEventListener("touchmove", handleTouchMove);
     };
-  }, [gameLoop, imagesLoaded, timeLeft]);
+  }, [gameLoop, imagesLoaded]);
 
   return (
     <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden">
@@ -281,3 +292,5 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
+
+    

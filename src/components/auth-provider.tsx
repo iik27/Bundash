@@ -11,11 +11,26 @@ export interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const isMockAuth = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
+
+const mockUser = {
+  uid: 'mock-user-id',
+  isAnonymous: true,
+  // Tambahkan properti lain yang mungkin diperlukan
+} as User;
+
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isMockAuth) {
+      setUser(mockUser);
+      setLoading(false);
+      return;
+    }
+    
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);

@@ -4,21 +4,29 @@ import { useEffect, useState } from "react";
 import { getLeaderboard, type Score } from "@/lib/firebase/firestore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import { Award, Loader2 } from "lucide-react";
+import { Award } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 
 export default function Leaderboard() {
   const [scores, setScores] = useState<Score[]>([]);
   const [loading, setLoading] = useState(true);
+  const isMockMode = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
 
   useEffect(() => {
+    if (isMockMode) {
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = getLeaderboard((newScores) => {
       setScores(newScores);
       setLoading(false);
     });
 
-    return () => unsubscribe();
-  }, []);
+    return () => {
+      if(unsubscribe) unsubscribe();
+    };
+  }, [isMockMode]);
 
   return (
     <Card className="w-full max-w-md shadow-lg animate-in fade-in zoom-in-95">
@@ -40,6 +48,8 @@ export default function Leaderboard() {
               </div>
             ))}
           </div>
+        ) : isMockMode ? (
+            <p className="text-center text-muted-foreground p-4">Leaderboard is disabled in mock mode.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -60,7 +70,7 @@ export default function Leaderboard() {
             </TableBody>
           </Table>
         )}
-        {scores.length === 0 && !loading && (
+        {!isMockMode && scores.length === 0 && !loading && (
             <p className="text-center text-muted-foreground p-4">No scores yet. Be the first!</p>
         )}
       </CardContent>

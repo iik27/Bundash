@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['PT Sans', 'sans-serif'],
-        headline: ['Playfair Display', 'serif'],
+        body: ['Anton', 'sans-serif'],
+        headline: ['Bangers', 'cursive'],
         code: ['monospace'],
       },
       colors: {

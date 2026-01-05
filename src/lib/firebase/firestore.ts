@@ -1,8 +1,10 @@
 
-import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, Unsubscribe, Unsubscribe, writeBatch, getDocs } from "firebase/firestore";
-import { db } from "./config";
+"use client";
 
-const LEADERBOARD_COLLECTION = "leaderboard";
+// This file is temporarily modified to use local mock data for the leaderboard.
+// Firestore functionality is commented out.
+
+import type { Unsubscribe } from "firebase/firestore";
 
 export interface Score {
   id: string;
@@ -12,57 +14,57 @@ export interface Score {
   createdAt: any;
 }
 
-export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
-  if (!db) {
-    console.error("Firestore DB is not initialized.");
-    return;
+// Local in-memory store for scores
+let mockScores: Score[] = [];
+let nextId = 1;
+
+const addMockScore = (userId: string, playerName: string, score: number) => {
+  // Remove existing lower score for the same user
+  mockScores = mockScores.filter(s => s.userId !== userId || s.score >= score);
+
+  // Check if user already has a score that is higher or equal
+  const existingScore = mockScores.find(s => s.userId === userId);
+  if (existingScore) {
+    return; // Don't add if a better or equal score exists
   }
-  
-  // In a real app, you might want to use a transaction to check
-  // if the new score is higher than the user's existing score.
-  // For simplicity, we'll just add the new score.
-  try {
-    await addDoc(collection(db, LEADERBOARD_COLLECTION), {
-      userId,
-      playerName,
-      score,
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    console.error("Error adding score to leaderboard: ", error);
-    throw error;
+
+  const newScore: Score = {
+    id: (nextId++).toString(),
+    userId,
+    playerName,
+    score,
+    createdAt: new Date(),
+  };
+  mockScores.push(newScore);
+
+  // Sort scores descending
+  mockScores.sort((a, b) => b.score - a.score);
+};
+
+const getMockScores = (callback: (scores: Score[]) => void) => {
+  // Immediately call back with the current scores
+  callback(mockScores);
+
+  // No real-time subscription, so we return a dummy unsubscribe function.
+  return () => {};
+};
+
+
+export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
+  if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+    addMockScore(userId, playerName, score);
+  } else {
+    // Original Firestore logic can be placed here if needed in the future
+    // For now, we'll just use the mock for simplicity
+    addMockScore(userId, playerName, score);
   }
 };
 
-export const getLeaderboard = (callback: (scores: Score[]) => void): Unsubscribe | undefined => {
-    if (!db) {
-        console.error("Firestore DB is not initialized.");
-        callback([]);
-        return () => {};
+export const getLeaderboard = (callback: (scores: Score[]) => void): Unsubscribe => {
+    if (process.env.NEXT_PUBLIC_MOCK_AUTH === 'true') {
+        return getMockScores(callback);
+    } else {
+        // Original Firestore logic can be placed here if needed in the future
+        return getMockScores(callback);
     }
-    
-  const q = query(collection(db, LEADERBOARD_COLLECTION), orderBy("score", "desc"));
-  
-  const unsubscribe = onSnapshot(q, (querySnapshot) => {
-    const scores: Score[] = [];
-    const userScores: { [userId: string]: Score } = {};
-
-    querySnapshot.forEach((doc) => {
-      const data = doc.data() as Omit<Score, 'id'>;
-      // Keep only the highest score for each user
-      if (!userScores[data.userId] || data.score > userScores[data.userId].score) {
-          userScores[data.userId] = { id: doc.id, ...data };
-      }
-    });
-
-    const uniqueScores = Object.values(userScores);
-    uniqueScores.sort((a,b) => b.score - a.score);
-
-    callback(uniqueScores);
-  }, (error) => {
-    console.error("Error fetching leaderboard:", error);
-    callback([]);
-  });
-
-  return unsubscribe;
 };

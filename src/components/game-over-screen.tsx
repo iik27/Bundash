@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,18 +18,13 @@ export default function GameOverScreen({
   const [showFeedback, setShowFeedback] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!scoreSubmitted) {
-        setShowFeedback(true);
-      }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [scoreSubmitted, playerName]);
-
   const handleScoreSubmitted = () => {
     setScoreSubmitted(true);
     setShowFeedback(false);
+  };
+
+  const handleShowFeedback = () => {
+    setShowFeedback(true);
   };
 
   return (
@@ -47,11 +42,14 @@ export default function GameOverScreen({
                 <Link href="/leaderboard" passHref>
                     <Button>Lihat Papan Peringkat</Button>
                 </Link>
+                <Button onClick={onRestart} variant="outline" size="lg">Main Lagi</Button>
               </div>
           ) : (
-              <p className="text-muted-foreground">Kirim skormu dengan memberi kami umpan balik!</p>
+            <div className="flex flex-col items-center gap-4 w-full">
+                <Button onClick={handleShowFeedback} size="lg" className="w-full">Kirim Skor & Beri Umpan Balik</Button>
+                <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
+            </div>
           )}
-          <Button onClick={onRestart} variant="outline" size="lg">Main Lagi</Button>
         </CardContent>
       </Card>
       {showFeedback && playerName && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}

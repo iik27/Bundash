@@ -27,13 +27,13 @@ export async function submitScoreAndFeedback(formData: {
 
   const { score, feedback, timeRemaining, userId, playerName } = parsed.data;
 
-  // Simplified logic without Genkit AI
-  const scoreSubmissionUnlocked = feedback.length > 0 && timeRemaining > 0;
+  // Skor hanya bisa dikirim jika pemain memberikan umpan balik.
+  const scoreSubmissionUnlocked = feedback.length > 0 && feedback !== "Tidak ada pilihan";
 
   if (!scoreSubmissionUnlocked) {
     return {
       success: false,
-      message: "Pengiriman skor tidak terbuka. Apakah Anda mengirimkan umpan balik tepat waktu?",
+      message: "Pengiriman skor tidak terbuka. Apakah Anda sudah memilih rasa favorit?",
     };
   }
 

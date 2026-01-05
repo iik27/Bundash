@@ -2,8 +2,6 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { enforceFeedbackSubmission } from "@/ai/flows/enforce-feedback-submission";
-import { analyzeBunFeedback } from "@/ai/flows/analyze-bun-feedback";
 import { addScoreToLeaderboard } from "@/lib/firebase/firestore";
 
 const submitSchema = z.object({
@@ -27,12 +25,10 @@ export async function submitScoreAndFeedback(formData: {
 
   const { score, feedback, timeRemaining, userId } = parsed.data;
 
-  const enforcementResult = await enforceFeedbackSubmission({
-    feedbackSubmitted: true,
-    timeRemaining: timeRemaining,
-  });
+  // Simplified logic without Genkit AI
+  const scoreSubmissionUnlocked = feedback.length > 0 && timeRemaining > 0;
 
-  if (!enforcementResult.scoreSubmissionUnlocked) {
+  if (!scoreSubmissionUnlocked) {
     return {
       success: false,
       message: "Pengiriman skor tidak terbuka. Apakah Anda mengirimkan umpan balik tepat waktu?",
@@ -45,12 +41,6 @@ export async function submitScoreAndFeedback(formData: {
     } else {
       console.log("Mode tiruan: Berpura-pura menambahkan skor untuk pengguna", userId, score);
     }
-
-    // Run feedback analysis in the background
-    analyzeBunFeedback({
-      feedback: [feedback],
-      timeoutReached: timeRemaining <= 0,
-    }).catch(console.error);
     
     revalidatePath("/");
 

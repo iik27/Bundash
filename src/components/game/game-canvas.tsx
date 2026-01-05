@@ -178,10 +178,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
       // Collision detection
       if (
-        item.y + item.height > playerRef.current.y &&
-        item.y < playerRef.current.y + playerRef.current.height &&
-        item.x < playerRef.current.x + playerRef.current.width &&
-        item.x + item.width > playerRef.current.x
+        item.y + item.height >= playerRef.current.y && // Bottom of item has reached top of basket
+        item.y + item.height <= playerRef.current.y + 30 && // Bottom of item is not too far past the top of the basket
+        item.x + item.width / 2 >= playerRef.current.x && // Center of item is to the right of basket's left edge
+        item.x + item.width / 2 <= playerRef.current.x + playerRef.current.width // Center of item is to the left of basket's right edge
       ) {
           switch (item.type) {
             case "goodBun":
@@ -275,5 +275,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
 export default GameCanvas;
 
+    
     
     

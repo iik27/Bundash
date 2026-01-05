@@ -107,3 +107,50 @@ export const BasketIcon = (props: SVGProps<SVGSVGElement>) => (
     />
   </svg>
 );
+
+export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+      <path d="M15 3l-1.5 3" />
+      <path d="M9 3l1.5 3" />
+      <text x="12" y="14" fontSize="6" textAnchor="middle" fill="#000" stroke="none">+5</text>
+    </svg>
+  );
+  
+  export const MagnetIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M14.5 12h-5" />
+      <path d="M19.5 12a7.5 7.5 0 0 0-15 0v3a7.5 7.5 0 0 0 15 0z" />
+      <path d="M5 12V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+    </svg>
+  );
+  
+  export const ScoreMultiplierIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      {...props}
+    >
+        <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fontSize="14" fontWeight="bold" fill="hsl(var(--primary))">2x</text>
+    </svg>
+  );

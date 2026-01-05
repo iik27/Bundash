@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useGameTimer } from "@/hooks/use-game-timer";
@@ -98,7 +98,7 @@ export function FeedbackModal({
     if (timedOut && selectedBun) {
       handleSubmit(true);
     }
-  }, [timedOut, selectedBun]);
+  }, [timedOut, selectedBun, handleSubmit]);
 
 
   return (

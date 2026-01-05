@@ -81,32 +81,18 @@ export const BurntBunIcon = (props: SVGProps<SVGSVGElement>) => (
 );
 
 export const BasketIcon = (props: SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 100 100"
-    {...props}
-    className={cn("fill-current", props.className)}
-  >
-    <path
-      d="M10 40 Q 15 30, 50 30 Q 85 30, 90 40 L 80 90 Q 50 95, 20 90 Z"
-      fill="#A0522D"
-    />
-    <path d="M10 40 Q 50 50, 90 40" stroke="#8B4513" strokeWidth="5" fill="none" />
-    <path
-      d="M30 30 Q 50 10, 70 30"
-      stroke="#8B4513"
-      strokeWidth="8"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path
-      d="M20 90 L 22 40 M 35 90 L 37 40 M 50 95 L 50 40 M 65 90 L 63 40 M 80 90 L 78 40"
-      stroke="#8B4513"
-      strokeWidth="4"
-      fill="none"
-    />
-  </svg>
-);
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 110 77"
+      {...props}
+      className={cn("fill-current", props.className)}
+    >
+      <path d="M10 40 Q 15 30, 55 30 Q 95 30, 100 40 L 90 77 Q 55 82, 20 77 Z" fill="#A0522D"/>
+      <path d="M10 40 Q 55 50, 100 40" stroke="#8B4513" strokeWidth="5" fill="none"/>
+      <path d="M35 30 Q 55 10, 75 30" stroke="#8B4513" strokeWidth="8" strokeLinecap="round" fill="none"/>
+      <path d="M20 77 L 22 40 M 38.33 77 L 40.33 40 M 56.67 82 L 56.67 40 M 75 77 L 73 40 M 90 77 L 88 40" stroke="#8B4513" strokeWidth="4" fill="none"/>
+    </svg>
+  );
 
 export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg
@@ -154,3 +140,5 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
         <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fontSize="14" fontWeight="bold" fill="hsl(var(--primary))">2x</text>
     </svg>
   );
+
+    

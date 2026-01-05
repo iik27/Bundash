@@ -18,6 +18,9 @@ const GAME_DURATION = 60; // seconds
 const CANVAS_WIDTH = 450;
 const CANVAS_HEIGHT = 800;
 
+// New constants for basket size
+const BASKET_WIDTH = 110; // Increased by 10% from 100
+const BASKET_HEIGHT = 77; // Increased by 10% from 70
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -26,9 +29,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const gameFrameRef = useRef<number>(0);
   const animationFrameId = useRef<number>(0);
 
-  const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - 50, y: CANVAS_HEIGHT - 100, width: 100, height: 70 });
+  const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - (BASKET_WIDTH / 2), y: CANVAS_HEIGHT - 100, width: BASKET_WIDTH, height: BASKET_HEIGHT });
   const itemsRef = useRef<any[]>([]);
   const gameSpeedRef = useRef(2);
+  const spawnRateRef = useRef(50);
 
   // Power-up states
   const [activePowerUps, setActivePowerUps] = useState<{ [key: string]: number }>({});
@@ -40,7 +44,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     const imagesToLoad = {
       goodBun: renderToString(MexicanBunIcon, { width: 50, height: 50 }),
       burntBun: renderToString(BurntBunIcon, { width: 50, height: 50 }),
-      basket: renderToString(BasketIcon, { width: 100, height: 70 }),
+      basket: renderToString(BasketIcon, { width: BASKET_WIDTH, height: BASKET_HEIGHT }),
       time: renderToString(ClockIcon, { width: 40, height: 40 }),
       magnet: renderToString(MagnetIcon, { width: 40, height: 40 }),
       multiplier: renderToString(ScoreMultiplierIcon, { width: 40, height: 40 }),
@@ -109,6 +113,12 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // --- Progressive Difficulty ---
+    // Increase game speed based on score.
+    gameSpeedRef.current = 2 + Math.floor(score / 25) * 0.5;
+    // Increase spawn rate based on score.
+    spawnRateRef.current = Math.max(20, 50 - Math.floor(score / 20) * 2);
+
     const isMagnetActive = (activePowerUps.magnet ?? 0) > 0;
     const scoreMultiplier = (activePowerUps.multiplier ?? 0) > 0 ? 2 : 1;
 
@@ -122,13 +132,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     }
 
     // Spawn items
-    if (gameFrameRef.current % 50 === 0) {
+    if (gameFrameRef.current % Math.floor(spawnRateRef.current) === 0) {
       let itemType = 'goodBun';
       const rand = Math.random();
-      if (rand < 0.15) itemType = 'burntBun';
-      else if (rand < 0.18) itemType = 'time';
-      else if (rand < 0.21) itemType = 'magnet';
-      else if (rand < 0.23) itemType = 'multiplier';
+      // Increase burnt bun chance with score
+      const burntBunChance = 0.15 + Math.min(0.1, score / 1000); 
+
+      if (rand < burntBunChance) itemType = 'burntBun';
+      else if (rand < burntBunChance + 0.03) itemType = 'time';
+      else if (rand < burntBunChance + 0.06) itemType = 'magnet';
+      else if (rand < burntBunChance + 0.08) itemType = 'multiplier';
 
       const itemWidth = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
       const itemHeight = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
@@ -262,4 +275,5 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
 export default GameCanvas;
 
+    
     

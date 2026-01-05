@@ -75,9 +75,10 @@ export function FeedbackModal({
       });
 
       if (result.success) {
+        const successMessage = `Skor untuk ${playerName} berhasil dikirim!`;
         toast({
           title: "Sukses!",
-          description: result.discountCode ? `${result.message} Kode: ${result.discountCode}` : result.message,
+          description: result.discountCode ? `${successMessage} Anda mendapatkan diskon! Kode: ${result.discountCode}` : successMessage,
         });
         onSubmitted();
       } else {

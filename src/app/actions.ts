@@ -54,7 +54,7 @@ export async function submitScoreAndFeedback(formData: {
     // Milestone for discount code
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
-      return { success: true, message: `Skor terkirim! Anda mendapatkan diskon!`, discountCode };
+      return { success: true, message: `Skor terkirim!`, discountCode };
     }
 
     return { success: true, message: "Skor berhasil dikirim!" };

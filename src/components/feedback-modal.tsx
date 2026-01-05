@@ -25,9 +25,11 @@ const FEEDBACK_TIMEOUT = 15; // 15 detik
 
 export function FeedbackModal({
   score,
+  playerName,
   onSubmitted,
 }: {
   score: number;
+  playerName: string;
   onSubmitted: () => void;
 }) {
   const { user } = useAuth();
@@ -69,6 +71,7 @@ export function FeedbackModal({
         feedback: feedback,
         timeRemaining: isTimeout ? 0 : timeLeft,
         userId: user.uid,
+        playerName: playerName,
       });
 
       if (result.success) {

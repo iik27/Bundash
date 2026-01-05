@@ -13,9 +13,11 @@ type GameState = "idle" | "playing" | "gameover";
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>("idle");
   const [score, setScore] = useState(0);
+  const [playerName, setPlayerName] = useState("");
   const { user, loading } = useAuth();
 
-  const handlePlay = () => {
+  const handlePlay = (name: string) => {
+    setPlayerName(name);
     setGameState("playing");
     setScore(0);
   };
@@ -27,6 +29,7 @@ export default function Home() {
 
   const handleRestart = () => {
     setGameState("idle");
+    setPlayerName("");
   };
   
   if (loading || !user) {
@@ -52,7 +55,7 @@ export default function Home() {
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (
-          <GameOverScreen score={score} onRestart={handleRestart} />
+          <GameOverScreen score={score} playerName={playerName} onRestart={handleRestart} />
         )}
       </main>
     </div>

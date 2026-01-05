@@ -9,6 +9,7 @@ const submitSchema = z.object({
   feedback: z.string().min(1),
   timeRemaining: z.number().min(0),
   userId: z.string().min(1),
+  playerName: z.string().min(1, "Nama pemain tidak boleh kosong"),
 });
 
 export async function submitScoreAndFeedback(formData: {
@@ -16,6 +17,7 @@ export async function submitScoreAndFeedback(formData: {
   feedback: string;
   timeRemaining: number;
   userId: string;
+  playerName: string;
 }) {
   const parsed = submitSchema.safeParse(formData);
 
@@ -23,7 +25,7 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Data tidak valid." };
   }
 
-  const { score, feedback, timeRemaining, userId } = parsed.data;
+  const { score, feedback, timeRemaining, userId, playerName } = parsed.data;
 
   // Simplified logic without Genkit AI
   const scoreSubmissionUnlocked = feedback.length > 0 && timeRemaining > 0;
@@ -37,12 +39,17 @@ export async function submitScoreAndFeedback(formData: {
 
   try {
     if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
-      await addScoreToLeaderboard(userId, score);
+      await addScoreToLeaderboard(userId, playerName, score);
     } else {
-      console.log("Mode tiruan: Berpura-pura menambahkan skor untuk pengguna", userId, score);
+      console.log("Mode tiruan: Berpura-pura menambahkan skor untuk pengguna", userId, playerName, score);
+      // In mock mode, we can simulate adding to a local store or just log it
+      const { mockScores, saveMockScore } = await import('@/lib/firebase/firestore');
+      saveMockScore({ userId, playerName, score });
     }
     
     revalidatePath("/");
+    revalidatePath("/leaderboard");
+
 
     // Milestone for discount code
     if (score > 1000) {

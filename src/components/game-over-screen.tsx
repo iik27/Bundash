@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { FeedbackModal } from "./feedback-modal";
 
-export default function GameOverScreen({ score, onRestart }: { score: number; onRestart: () => void }) {
+export default function GameOverScreen({ score, playerName, onRestart }: { score: number; playerName: string; onRestart: () => void }) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
 
@@ -29,7 +29,7 @@ export default function GameOverScreen({ score, onRestart }: { score: number; on
       <Card className="text-center shadow-lg animate-in fade-in zoom-in-95">
         <CardHeader>
           <CardTitle className="font-headline text-5xl text-accent">Permainan Selesai</CardTitle>
-          <CardDescription>Skor akhir Anda adalah</CardDescription>
+          <CardDescription>Skor akhir Anda, {playerName}</CardDescription>
           <p className="text-6xl font-bold text-primary">{score}</p>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
@@ -46,7 +46,7 @@ export default function GameOverScreen({ score, onRestart }: { score: number; on
           <Button onClick={onRestart} variant="outline" size="lg">Main Lagi</Button>
         </CardContent>
       </Card>
-      {showFeedback && <FeedbackModal score={score} onSubmitted={handleScoreSubmitted} />}
+      {showFeedback && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}
     </div>
   );
 }

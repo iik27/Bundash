@@ -5,42 +5,28 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FeedbackModal } from "./feedback-modal";
-import { PlayerNameModal } from "./player-name-modal";
 
 export default function GameOverScreen({ 
   score, 
   playerName, 
   onRestart,
-  onNameSet 
 }: { 
   score: number; 
   playerName: string; 
   onRestart: () => void;
-  onNameSet: (name: string) => void;
 }) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
-  const [showNameModal, setShowNameModal] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!scoreSubmitted) {
-        if (!playerName) {
-          setShowNameModal(true);
-        } else {
-          setShowFeedback(true);
-        }
+        setShowFeedback(true);
       }
     }, 1000);
     return () => clearTimeout(timer);
   }, [scoreSubmitted, playerName]);
 
-  const handleNameSubmitted = (name: string) => {
-    onNameSet(name);
-    setShowNameModal(false);
-    setShowFeedback(true);
-  };
-  
   const handleScoreSubmitted = () => {
     setScoreSubmitted(true);
     setShowFeedback(false);
@@ -68,7 +54,6 @@ export default function GameOverScreen({
           <Button onClick={onRestart} variant="outline" size="lg">Main Lagi</Button>
         </CardContent>
       </Card>
-      {showNameModal && <PlayerNameModal onNameSubmit={handleNameSubmitted} />}
       {showFeedback && playerName && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}
     </div>
   );

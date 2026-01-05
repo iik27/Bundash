@@ -24,38 +24,46 @@ const BASKET_HEIGHT = 77; // Increased by 10% from 70
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
-  const gameFrameRef = useRef<number>(0);
   const animationFrameId = useRef<number>(0);
+  const gameFrameRef = useRef<number>(0);
   const gameOverCalledRef = useRef(false);
 
+  // Refs for game state to avoid re-renders in gameLoop
   const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - (BASKET_WIDTH / 2), y: CANVAS_HEIGHT - 100, width: BASKET_WIDTH, height: BASKET_HEIGHT });
   const itemsRef = useRef<any[]>([]);
   const gameSpeedRef = useRef(2);
   const spawnRateRef = useRef(50);
-  const scoreRef = useRef(score);
-  const timeLeftRef = useRef(timeLeft);
-
-
-  // Power-up states
+  
+  const scoreRef = useRef(0);
+  const timeLeftRef = useRef(GAME_DURATION);
+  const activePowerUpsRef = useRef<{ [key: string]: number }>({});
+  
+  // State for rendering UI elements
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [activePowerUps, setActivePowerUps] = useState<{ [key: string]: number }>({});
-  const activePowerUpsRef = useRef(activePowerUps);
   
   const imagesRef = useRef<{ [key: string]: HTMLImageElement }>({});
   const [imagesLoaded, setImagesLoaded] = useState(false);
-  
-  useEffect(() => {
-    scoreRef.current = score;
-  }, [score]);
-  
-  useEffect(() => {
-    timeLeftRef.current = timeLeft;
-  }, [timeLeft]);
 
-  useEffect(() => {
-    activePowerUpsRef.current = activePowerUps;
-  }, [activePowerUps]);
+  const updateScore = useCallback((newScore: number) => {
+    scoreRef.current = newScore;
+    setScore(newScore);
+  }, []);
+  
+  const updateTimeLeft = useCallback((newTime: number) => {
+    timeLeftRef.current = newTime;
+    setTimeLeft(newTime);
+  }, []);
+
+  const updateActivePowerUps = useCallback((newPowerUps: React.SetStateAction<{ [key: string]: number }>) => {
+    if (typeof newPowerUps === 'function') {
+      activePowerUpsRef.current = newPowerUps(activePowerUpsRef.current);
+    } else {
+      activePowerUpsRef.current = newPowerUps;
+    }
+    setActivePowerUps(newPowerUps);
+  }, []);
 
   const loadImages = useCallback(() => {
     const imagesToLoad = {
@@ -89,27 +97,31 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     loadImages();
   }, [loadImages]);
   
-  // Game Timer
+  // Main Game Timer
   useEffect(() => {
     if (!imagesLoaded) return;
     
-    if (timeLeftRef.current <= 0 && !gameOverCalledRef.current) {
-        gameOverCalledRef.current = true;
-        onGameOver(scoreRef.current);
-        return;
-    }
-
     const timer = setInterval(() => {
-        setTimeLeft(prev => prev - 1);
+      const newTime = timeLeftRef.current - 1;
+      if (newTime <= 0) {
+        updateTimeLeft(0);
+        if (!gameOverCalledRef.current) {
+          gameOverCalledRef.current = true;
+          cancelAnimationFrame(animationFrameId.current);
+          onGameOver(scoreRef.current);
+        }
+      } else {
+        updateTimeLeft(newTime);
+      }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [imagesLoaded, onGameOver]);
+  }, [imagesLoaded, onGameOver, updateTimeLeft]);
 
   // Power-up timers
   useEffect(() => {
     const powerUpTimer = setInterval(() => {
-      setActivePowerUps(prev => {
+      updateActivePowerUps(prev => {
         const newActivePowerUps = { ...prev };
         let changed = false;
         Object.keys(newActivePowerUps).forEach(key => {
@@ -122,7 +134,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       });
     }, 1000);
     return () => clearInterval(powerUpTimer);
-  }, []);
+  }, [updateActivePowerUps]);
 
   const gameLoop = useCallback(() => {
     const canvas = canvasRef.current;
@@ -132,9 +144,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // --- Progressive Difficulty ---
-    // Increase game speed based on score.
     gameSpeedRef.current = 2 + Math.floor(scoreRef.current / 25) * 0.5;
-    // Increase spawn rate based on score.
     spawnRateRef.current = Math.max(20, 50 - Math.floor(scoreRef.current / 20) * 2);
 
     const isMagnetActive = (activePowerUpsRef.current.magnet ?? 0) > 0;
@@ -153,7 +163,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     if (gameFrameRef.current % Math.floor(spawnRateRef.current) === 0) {
       let itemType = 'goodBun';
       const rand = Math.random();
-      // Increase burnt bun chance with score
       const burntBunChance = 0.15 + Math.min(0.1, scoreRef.current / 1000); 
 
       if (rand < burntBunChance) itemType = 'burntBun';
@@ -174,28 +183,22 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     }
 
     itemsRef.current.forEach((item, index) => {
-        // Magnet logic
         if (isMagnetActive) {
             const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
             const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
             const distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < 150) { // Magnet radius
+            if (distance < 150) { 
                 if (item.type === 'goodBun' || item.type === 'time' || item.type === 'multiplier' || item.type === 'magnet') {
-                    // Attract good items
-                    item.x += dx / 20;
-                    item.y += dy / 20;
+                    item.x += dx / distance * 3;
+                    item.y += dy / distance * 3;
                 } else if (item.type === 'burntBun') {
-                    // Repel burnt buns
-                    item.x -= dx / 20;
-                    item.y -= dy / 20;
+                    item.x -= dx / distance * 3;
+                    item.y -= dy / distance * 3;
                 }
-            } else {
-                 item.y += gameSpeedRef.current;
             }
-        } else {
-            item.y += gameSpeedRef.current;
-        }
+        } 
+        item.y += gameSpeedRef.current;
       
       const itemImage = imagesRef.current[item.type];
       if (itemImage) {
@@ -205,37 +208,35 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       // Collision detection
       if (
         item.y + item.height >= playerRef.current.y &&
-        item.y < playerRef.current.y + 20 && // Top of item is above the basket's bottom part
+        item.y < playerRef.current.y + 20 &&
         item.x + item.width > playerRef.current.x &&
         item.x < playerRef.current.x + playerRef.current.width
       ) {
           switch (item.type) {
             case "goodBun":
-              setScore(prev => prev + (1 * scoreMultiplier));
+              updateScore(scoreRef.current + (1 * scoreMultiplier));
               break;
             case "burntBun":
-              setScore(prev => Math.max(0, prev - 1));
+              updateScore(Math.max(0, scoreRef.current - 1));
               break;
             case "time":
-              setTimeLeft(prev => prev + 5);
+              updateTimeLeft(timeLeftRef.current + 5);
               break;
             case "magnet":
-              setActivePowerUps(prev => ({ ...prev, magnet: 5 }));
+              updateActivePowerUps(prev => ({ ...prev, magnet: 5 }));
               break;
             case "multiplier":
-              setActivePowerUps(prev => ({ ...prev, multiplier: 8 }));
+              updateActivePowerUps(prev => ({ ...prev, multiplier: 8 }));
               break;
           }
           itemsRef.current.splice(index, 1);
       }
 
-      // Remove items that are off-screen
       if (item.y > canvas.height) {
         itemsRef.current.splice(index, 1);
       }
     });
 
-    // Draw Score and Time
     ctx.fillStyle = "hsl(var(--accent))";
     ctx.font = "bold 30px 'Playfair Display', serif";
     ctx.fillText(`Skor: ${scoreRef.current}`, 20, 40);
@@ -243,7 +244,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     ctx.fillText(`Waktu: ${timeLeftRef.current}`, canvas.width - 20, 40);
     ctx.textAlign = "left";
 
-    // Draw active power-ups
     let powerUpYOffset = 80;
     ctx.font = "bold 18px 'PT Sans', sans-serif";
     if ((activePowerUpsRef.current.magnet ?? 0) > 0) {
@@ -256,10 +256,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         ctx.fillText(`Skor Ganda: ${activePowerUpsRef.current.multiplier}s`, 20, powerUpYOffset);
     }
 
-
     gameFrameRef.current++;
-    animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, [onGameOver]);
+    if (!gameOverCalledRef.current) {
+      animationFrameId.current = requestAnimationFrame(gameLoop);
+    }
+  }, [updateScore, updateTimeLeft, updateActivePowerUps, onGameOver]);
 
   useEffect(() => {
     if (!imagesLoaded) return;
@@ -267,9 +268,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // Reset game state when starting
     gameOverCalledRef.current = false;
     itemsRef.current = [];
-    setScore(0);
-    setTimeLeft(GAME_DURATION);
-    setActivePowerUps({});
+    updateScore(0);
+    updateTimeLeft(GAME_DURATION);
+    updateActivePowerUps({});
 
     animationFrameId.current = requestAnimationFrame(gameLoop);
 
@@ -297,7 +298,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       currentCanvas?.removeEventListener("mousemove", handleMouseMove);
       currentCanvas?.removeEventListener("touchmove", handleTouchMove);
     };
-  }, [gameLoop, imagesLoaded]);
+  }, [gameLoop, imagesLoaded, updateScore, updateTimeLeft, updateActivePowerUps]);
 
   return (
     <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden">
@@ -307,7 +308,3 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
-
-    
-
-    

@@ -5,10 +5,11 @@ import GameCanvas from "@/components/game/game-canvas";
 import Header from "@/components/header";
 import StartScreen from "@/components/start-screen";
 import GameOverScreen from "@/components/game-over-screen";
+import { PlayerNameModal } from "@/components/player-name-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type GameState = "idle" | "playing" | "gameover";
+type GameState = "idle" | "naming" | "playing" | "gameover";
 const PLAYER_NAME_KEY = "bakerOldPlayerName";
 
 export default function Home() {
@@ -24,11 +25,22 @@ export default function Home() {
     }
   }, []);
 
-  const handlePlay = () => {
+  const handlePlayRequest = () => {
+    if (playerName) {
+      setGameState("playing");
+      setScore(0);
+    } else {
+      setGameState("naming");
+    }
+  };
+
+  const handleNameSet = (name: string) => {
+    localStorage.setItem(PLAYER_NAME_KEY, name);
+    setPlayerName(name);
     setGameState("playing");
     setScore(0);
   };
-
+  
   const handleGameOver = (finalScore: number) => {
     setScore(finalScore);
     setGameState("gameover");
@@ -36,11 +48,6 @@ export default function Home() {
 
   const handleRestart = () => {
     setGameState("idle");
-  };
-
-  const handleNameSet = (name: string) => {
-    localStorage.setItem(PLAYER_NAME_KEY, name);
-    setPlayerName(name);
   };
   
   if (loading || !user) {
@@ -61,8 +68,11 @@ export default function Home() {
       <main className="flex-1 container mx-auto p-4 flex flex-col items-center justify-center">
         {gameState === "idle" && (
           <div className="w-full flex items-center justify-center">
-            <StartScreen onPlay={handlePlay} />
+            <StartScreen onPlay={handlePlayRequest} />
           </div>
+        )}
+        {gameState === "naming" && (
+          <PlayerNameModal onNameSubmit={handleNameSet} />
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (
@@ -70,7 +80,6 @@ export default function Home() {
             score={score} 
             playerName={playerName} 
             onRestart={handleRestart}
-            onNameSet={handleNameSet} 
           />
         )}
       </main>

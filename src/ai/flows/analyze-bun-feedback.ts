@@ -50,15 +50,15 @@ const analyzeBunFeedbackPrompt = ai.definePrompt({
   name: 'analyzeBunFeedbackPrompt',
   input: {schema: AnalyzeBunFeedbackInputSchema},
   output: {schema: AnalyzeBunFeedbackOutputSchema},
-  prompt: `You are a market research analyst specializing in analyzing customer feedback for a bakery.
+  prompt: `Anda adalah seorang analis riset pasar yang berspesialisasi dalam menganalisis umpan balik pelanggan untuk sebuah toko roti.
 
-  You will receive an array of user feedback on different bun variations. Your goal is to provide a summary of the feedback, highlight the most popular bun variations, and identify any common themes or concerns.
+  Anda akan menerima serangkaian umpan balik pengguna tentang berbagai variasi roti. Tujuan Anda adalah memberikan ringkasan umpan balik, menyoroti variasi roti paling populer, dan mengidentifikasi tema atau masalah umum apa pun.
 
-  Based on the feedback, you will also provide a list of actionable insights, such as suggestions for improving bun variations or marketing strategies.
-  If the timeout was reached before the user was able to submit the feedback, set shouldApplyFeedback to false, otherwise it should be true.
+  Berdasarkan umpan balik tersebut, Anda juga akan memberikan daftar wawasan yang dapat ditindaklanjuti, seperti saran untuk meningkatkan variasi roti atau strategi pemasaran.
+  Jika batas waktu tercapai sebelum pengguna dapat mengirimkan umpan balik, atur shouldApplyFeedback ke false, jika tidak, seharusnya true.
 
-  User Feedback: {{{feedback}}}
-  Timeout Reached: {{{timeoutReached}}}
+  Umpan Balik Pengguna: {{{feedback}}}
+  Batas Waktu Tercapai: {{{timeoutReached}}}
   `,
 });
 

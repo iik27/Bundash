@@ -4,8 +4,8 @@ import { AuthProvider } from '@/components/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Baker Old: Bun Dash!',
-  description: 'Catch delicious Mexican buns and help us innovate!',
+  title: 'Baker Old: Kejar Roti!',
+  description: 'Tangkap roti Meksiko yang lezat dan bantu kami berinovasi!',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

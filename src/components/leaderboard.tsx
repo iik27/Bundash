@@ -37,15 +37,21 @@ export default function Leaderboard() {
       if(unsubscribe) unsubscribe();
     };
   }, [isMockMode]);
+  
+  if (isMockMode) {
+    // In mock mode, we render a placeholder.
+    // In a real app, you might want to show mock data.
+    // return <div className="hidden lg:block w-full max-w-md p-4 text-center text-muted-foreground">Papan Peringkat tidak tersedia dalam mode demo.</div>;
+  }
 
   return (
     <Card className="w-full max-w-md shadow-lg animate-in fade-in zoom-in-95">
       <CardHeader>
         <CardTitle className="font-headline text-3xl flex items-center gap-2">
           <Award className="text-primary" />
-          Top Players
+          Pemain Teratas
         </CardTitle>
-        <CardDescription>See who's at the top of their game!</CardDescription>
+        <CardDescription>Lihat siapa yang terbaik dalam permainan!</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -63,23 +69,23 @@ export default function Leaderboard() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[50px]">Rank</TableHead>
-                  <TableHead>Player</TableHead>
-                  <TableHead className="text-right">Score</TableHead>
+                  <TableHead className="w-[50px]">Peringkat</TableHead>
+                  <TableHead>Pemain</TableHead>
+                  <TableHead className="text-right">Skor</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {scores.map((score, index) => (
                   <TableRow key={score.id}>
                     <TableCell className="font-medium text-lg">{index + 1}</TableCell>
-                    <TableCell>Player-{score.userId.substring(0, 6)}</TableCell>
+                    <TableCell>Pemain-{score.userId.substring(0, 6)}</TableCell>
                     <TableCell className="text-right font-bold text-lg text-primary">{score.score}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
             {scores.length === 0 && !loading && (
-              <p className="text-center text-muted-foreground p-4">No scores yet. Be the first!</p>
+              <p className="text-center text-muted-foreground p-4">Belum ada skor. Jadilah yang pertama!</p>
             )}
           </>
         )}

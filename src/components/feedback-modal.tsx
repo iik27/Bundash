@@ -21,7 +21,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import placeholderImages from "@/lib/placeholder-images.json";
 
-const FEEDBACK_TIMEOUT = 15; // 15 seconds
+const FEEDBACK_TIMEOUT = 15; // 15 detik
 
 export function FeedbackModal({
   score,
@@ -37,8 +37,8 @@ export function FeedbackModal({
   const [timedOut, setTimedOut] = useState(false);
 
   const bunOptions = [
-    { id: "vanilla-bun", name: "Classic Vanilla" },
-    { id: "chocolate-bun", name: "Spiced Chocolate" },
+    { id: "vanilla-bun", name: "Vanila Klasik" },
+    { id: "chocolate-bun", name: "Cokelat Rempah" },
   ];
 
   const handleTimeout = () => {
@@ -55,13 +55,13 @@ export function FeedbackModal({
     if (!user) {
       toast({
         title: "Error",
-        description: "You must be logged in to submit a score.",
+        description: "Anda harus masuk untuk mengirimkan skor.",
         variant: "destructive",
       });
       return;
     }
     
-    const feedback = selectedBun || "No selection";
+    const feedback = selectedBun || "Tidak ada pilihan";
 
     startTransition(async () => {
       const result = await submitScoreAndFeedback({
@@ -73,8 +73,8 @@ export function FeedbackModal({
 
       if (result.success) {
         toast({
-          title: "Success!",
-          description: result.discountCode ? `${result.message} Code: ${result.discountCode}` : result.message,
+          title: "Sukses!",
+          description: result.discountCode ? `${result.message} Kode: ${result.discountCode}` : result.message,
         });
         onSubmitted();
       } else {
@@ -93,9 +93,9 @@ export function FeedbackModal({
     <Dialog open={true}>
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-headline text-3xl">Unlock Your Score!</DialogTitle>
+          <DialogTitle className="font-headline text-3xl">Buka Skor Anda!</DialogTitle>
           <DialogDescription>
-            Help us innovate! Choose your favorite new bun flavor to submit your score.
+            Bantu kami berinovasi! Pilih rasa roti favorit baru Anda untuk mengirimkan skor Anda.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -130,7 +130,7 @@ export function FeedbackModal({
         </div>
 
         <div className="space-y-2">
-            <p className="text-sm text-center text-muted-foreground">Time remaining: {timeLeft}s</p>
+            <p className="text-sm text-center text-muted-foreground">Sisa waktu: {timeLeft}d</p>
             <Progress value={(timeLeft / FEEDBACK_TIMEOUT) * 100} />
         </div>
         
@@ -142,10 +142,10 @@ export function FeedbackModal({
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Submitting...
+                Mengirim...
               </>
             ) : (
-              "Submit Score"
+              "Kirim Skor"
             )}
           </Button>
         </DialogFooter>

@@ -47,16 +47,16 @@ const prompt = ai.definePrompt({
   name: 'enforceFeedbackSubmissionPrompt',
   input: {schema: EnforceFeedbackSubmissionInputSchema},
   output: {schema: EnforceFeedbackSubmissionOutputSchema},
-  prompt: `You are an AI that determines if a player should have their score submission unlocked in a game.
+  prompt: `Anda adalah AI yang menentukan apakah seorang pemain harus membuka kunci pengiriman skornya dalam sebuah game.
 
-A player must submit feedback on a bun variation within a given time to have their score submission unlocked.
+Seorang pemain harus mengirimkan umpan balik pada variasi roti dalam waktu yang ditentukan agar pengiriman skornya tidak terkunci.
 
-Consider the following information:
-- Feedback Submitted: {{feedbackSubmitted}}
-- Time Remaining: {{timeRemaining}}
+Pertimbangkan informasi berikut:
+- Umpan Balik Dikirim: {{feedbackSubmitted}}
+- Sisa Waktu: {{timeRemaining}}
 
-Determine if the score submission should be unlocked. Unlock only if feedback was submitted and there was time remaining.
-Return a JSON object with a boolean value for scoreSubmissionUnlocked.
+Tentukan apakah pengiriman skor harus dibuka. Buka kunci hanya jika umpan balik telah dikirimkan dan masih ada sisa waktu.
+Kembalikan objek JSON dengan nilai boolean untuk scoreSubmissionUnlocked.
 `,
 });
 

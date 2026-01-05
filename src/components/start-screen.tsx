@@ -14,10 +14,10 @@ export default function StartScreen({ onPlay }: { onPlay: () => void }) {
       <CardHeader className="items-center">
         <MexicanBunIcon className="w-20 h-20 text-primary" />
         <CardTitle className="font-headline text-4xl pt-2">
-          Welcome to Bun Dash!
+          Selamat Datang di Kejar Roti!
         </CardTitle>
         <CardDescription className="text-base">
-          A freshly-baked innovation campaign.
+          Kampanye inovasi yang baru dipanggang.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
@@ -33,10 +33,10 @@ export default function StartScreen({ onPlay }: { onPlay: () => void }) {
             />
         )}
         <p className="text-muted-foreground max-w-sm">
-          Catch the delicious falling Mexican buns but avoid the burnt ones! Help us choose our next big flavor and climb the leaderboard.
+          Tangkap roti Meksiko yang lezat dan hindari yang gosong! Bantu kami memilih rasa favorit baru dan naiki papan peringkat.
         </p>
         <Button onClick={onPlay} size="lg" className="font-bold text-lg animate-pulse">
-          Play Now
+          Main Sekarang
         </Button>
       </CardContent>
     </Card>

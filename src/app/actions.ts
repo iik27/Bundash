@@ -22,7 +22,7 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
-    return { success: false, message: "Invalid data." };
+    return { success: false, message: "Data tidak valid." };
   }
 
   const { score, feedback, timeRemaining, userId } = parsed.data;
@@ -35,7 +35,7 @@ export async function submitScoreAndFeedback(formData: {
   if (!enforcementResult.scoreSubmissionUnlocked) {
     return {
       success: false,
-      message: "Score submission not unlocked. Did you submit feedback in time?",
+      message: "Pengiriman skor tidak terbuka. Apakah Anda mengirimkan umpan balik tepat waktu?",
     };
   }
 
@@ -43,7 +43,7 @@ export async function submitScoreAndFeedback(formData: {
     if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
       await addScoreToLeaderboard(userId, score);
     } else {
-      console.log("Mock mode: Pretending to add score for user", userId, score);
+      console.log("Mode tiruan: Berpura-pura menambahkan skor untuk pengguna", userId, score);
     }
 
     // Run feedback analysis in the background
@@ -57,12 +57,12 @@ export async function submitScoreAndFeedback(formData: {
     // Milestone for discount code
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
-      return { success: true, message: `Score submitted! You earned a discount!`, discountCode };
+      return { success: true, message: `Skor terkirim! Anda mendapatkan diskon!`, discountCode };
     }
 
-    return { success: true, message: "Score submitted successfully!" };
+    return { success: true, message: "Skor berhasil dikirim!" };
   } catch (error) {
     console.error(error);
-    return { success: false, message: "Failed to submit score." };
+    return { success: false, message: "Gagal mengirimkan skor." };
   }
 }

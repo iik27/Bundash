@@ -109,7 +109,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // Draw Score
     ctx.fillStyle = "hsl(var(--accent))";
     ctx.font = "bold 30px 'Playfair Display', serif";
-    ctx.fillText(`Score: ${score}`, 20, 40);
+    ctx.fillText(`Skor: ${score}`, 20, 40);
 
     gameFrameRef.current = requestAnimationFrame(gameLoop);
   }, [score, onGameOver]);
@@ -127,19 +127,21 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     };
     
     const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       playerRef.current.x = e.touches[0].clientX - rect.left - playerRef.current.width / 2;
     };
 
-    canvasRef.current?.addEventListener("mousemove", handleMouseMove);
-    canvasRef.current?.addEventListener("touchmove", handleTouchMove);
+    const currentCanvas = canvasRef.current;
+    currentCanvas?.addEventListener("mousemove", handleMouseMove);
+    currentCanvas?.addEventListener("touchmove", handleTouchMove, { passive: false });
 
     return () => {
       cancelAnimationFrame(gameFrameRef.current);
-      canvasRef.current?.removeEventListener("mousemove", handleMouseMove);
-      canvasRef.current?.removeEventListener("touchmove", handleTouchMove);
+      currentCanvas?.removeEventListener("mousemove", handleMouseMove);
+      currentCanvas?.removeEventListener("touchmove", handleTouchMove);
     };
   }, [gameLoop, imagesLoaded]);
 

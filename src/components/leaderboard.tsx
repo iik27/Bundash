@@ -11,28 +11,17 @@ import { Skeleton } from "./ui/skeleton";
 export default function Leaderboard() {
   const [scores, setScores] = useState<Score[]>([]);
   const [loading, setLoading] = useState(true);
-  const isMockMode = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
 
   useEffect(() => {
-    const fetchScores = async () => {
-      if (isMockMode) {
-        const { getMockScores } = await import('@/lib/firebase/firestore');
-        setScores(getMockScores());
-        setLoading(false);
-        return;
-      }
+    const unsubscribe = getLeaderboard((newScores) => {
+      setScores(newScores);
+      setLoading(false);
+    });
 
-      const unsubscribe = getLeaderboard((newScores) => {
-        setScores(newScores);
-        setLoading(false);
-      });
-
-      return () => {
-        if(unsubscribe) unsubscribe();
-      };
-    }
-    fetchScores();
-  }, [isMockMode]);
+    return () => {
+      if(unsubscribe) unsubscribe();
+    };
+  }, []);
   
   return (
     <Card className="w-full max-w-md shadow-lg animate-in fade-in zoom-in-95">

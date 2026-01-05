@@ -30,9 +30,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  env: {
-    NEXT_PUBLIC_MOCK_AUTH: process.env.MOCK_AUTH,
-  }
+  env: {}
 };
 
 export default nextConfig;

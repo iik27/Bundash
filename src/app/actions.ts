@@ -38,14 +38,7 @@ export async function submitScoreAndFeedback(formData: {
   }
 
   try {
-    if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
-      await addScoreToLeaderboard(userId, playerName, score);
-    } else {
-      console.log("Mode tiruan: Berpura-pura menambahkan skor untuk pengguna", userId, playerName, score);
-      // In mock mode, we can simulate adding to a local store or just log it
-      const { mockScores, saveMockScore } = await import('@/lib/firebase/firestore');
-      saveMockScore({ userId, playerName, score });
-    }
+    await addScoreToLeaderboard(userId, playerName, score);
     
     revalidatePath("/");
     revalidatePath("/leaderboard");

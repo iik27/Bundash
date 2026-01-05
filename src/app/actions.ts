@@ -40,7 +40,11 @@ export async function submitScoreAndFeedback(formData: {
   }
 
   try {
-    await addScoreToLeaderboard(userId, score);
+    if (process.env.NEXT_PUBLIC_MOCK_AUTH !== 'true') {
+      await addScoreToLeaderboard(userId, score);
+    } else {
+      console.log("Mock mode: Pretending to add score for user", userId, score);
+    }
 
     // Run feedback analysis in the background
     analyzeBunFeedback({

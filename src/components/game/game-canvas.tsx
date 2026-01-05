@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
@@ -14,6 +15,9 @@ const renderToString = (Component: React.FC<any>, props: any = {}) => {
 
 // Game settings
 const GAME_DURATION = 60; // seconds
+const CANVAS_WIDTH = 450;
+const CANVAS_HEIGHT = 800;
+
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -22,7 +26,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const gameFrameRef = useRef<number>(0);
   const animationFrameId = useRef<number>(0);
 
-  const playerRef = useRef({ x: 350, y: 530, width: 100, height: 70 });
+  const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - 50, y: CANVAS_HEIGHT - 100, width: 100, height: 70 });
   const itemsRef = useRef<any[]>([]);
   const gameSpeedRef = useRef(2);
 
@@ -250,10 +254,12 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   }, [gameLoop, imagesLoaded, timeLeft]);
 
   return (
-    <div className="w-full max-w-4xl aspect-video bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden">
-        <canvas ref={canvasRef} width={800} height={600} className="w-full h-full" />
+    <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden">
+        <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="w-full h-full" />
     </div>
   );
 };
 
 export default GameCanvas;
+
+    

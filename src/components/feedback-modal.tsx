@@ -85,29 +85,19 @@ export function FeedbackModal({
 
   const handleTimeout = () => {
     setTimedOut(true);
-    if (!selectedBun) {
-      // If user hasn't selected anything, submit with empty feedback after timeout
-      handleSubmit(true);
-    }
+    // Submit regardless of selection on timeout
+    handleSubmit(true);
   };
   
   const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleTimeout);
-
-  // Auto-submit if the timer runs out and a selection has been made
-  useEffect(() => {
-    if (timedOut && selectedBun) {
-      handleSubmit(true);
-    }
-  }, [timedOut, selectedBun, handleSubmit]);
-
 
   return (
     <Dialog open={true} onOpenChange={(open) => !open && onSubmitted()}>
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-headline text-3xl">Buka Skor Anda!</DialogTitle>
+          <DialogTitle className="font-headline text-3xl">Kirim Skor Anda!</DialogTitle>
           <DialogDescription>
-            Bantu kami berinovasi! Pilih rasa roti favorit baru Anda untuk mengirimkan skor Anda.
+            Skor Anda akan dikirim dalam {timeLeft} detik. Ingin membantu kami? Pilih rasa favorit baru Anda!
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -149,7 +139,7 @@ export function FeedbackModal({
         <DialogFooter>
           <Button
             onClick={() => handleSubmit()}
-            disabled={!selectedBun || isPending || timedOut}
+            disabled={isPending || timedOut}
           >
             {isPending ? (
               <>
@@ -157,7 +147,7 @@ export function FeedbackModal({
                 Mengirim...
               </>
             ) : (
-              "Kirim Skor"
+              "Kirim Skor Sekarang"
             )}
           </Button>
         </DialogFooter>

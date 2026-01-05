@@ -7,7 +7,7 @@ import { addScoreToLeaderboard } from "@/lib/firebase/firestore";
 
 const submitSchema = z.object({
   score: z.number().min(0),
-  feedback: z.string().min(1),
+  feedback: z.string(),
   timeRemaining: z.number().min(0),
   userId: z.string().min(1),
   playerName: z.string().min(1, "Nama pemain tidak boleh kosong"),
@@ -27,18 +27,9 @@ export async function submitScoreAndFeedback(formData: {
   }
 
   const { score, feedback, userId, playerName } = parsed.data;
-
-  // Skor hanya bisa dikirim jika pemain memberikan umpan balik (memilih rasa roti).
-  const scoreSubmissionUnlocked = feedback !== "Tidak ada pilihan";
-
-  if (!scoreSubmissionUnlocked) {
-    return {
-      success: false,
-      message: "Pengiriman skor gagal. Anda harus memilih rasa roti favorit.",
-    };
-  }
-
+  
   try {
+    // Skor sekarang selalu dikirim, umpan balik bersifat opsional.
     await addScoreToLeaderboard(userId, playerName, score);
     
     revalidatePath("/");

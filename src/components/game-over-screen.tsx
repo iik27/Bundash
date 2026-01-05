@@ -1,0 +1,46 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { FeedbackModal } from "./feedback-modal";
+
+export default function GameOverScreen({ score, onRestart }: { score: number; onRestart: () => void }) {
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [scoreSubmitted, setScoreSubmitted] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!scoreSubmitted) {
+        setShowFeedback(true);
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [scoreSubmitted]);
+  
+  const handleScoreSubmitted = () => {
+    setScoreSubmitted(true);
+    setShowFeedback(false);
+  };
+
+  return (
+    <div className="w-full max-w-md">
+      <Card className="text-center shadow-lg animate-in fade-in zoom-in-95">
+        <CardHeader>
+          <CardTitle className="font-headline text-5xl text-accent">Game Over</CardTitle>
+          <CardDescription>Your final score is</CardDescription>
+          <p className="text-6xl font-bold text-primary">{score}</p>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4">
+          {scoreSubmitted ? (
+              <p className="text-lg text-green-700 dark:text-green-400">Your score has been submitted!</p>
+          ) : (
+              <p className="text-muted-foreground">Submit your score by giving us feedback!</p>
+          )}
+          <Button onClick={onRestart} variant="outline" size="lg">Play Again</Button>
+        </CardContent>
+      </Card>
+      {showFeedback && <FeedbackModal score={score} onSubmitted={handleScoreSubmitted} />}
+    </div>
+  );
+}

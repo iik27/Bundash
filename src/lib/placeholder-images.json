@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bun",
+      "description": "A delicious looking Mexican concha (sweet bread)",
+      "imageUrl": "https://images.unsplash.com/photo-1672081420292-1be6ddf6f2d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtZXhpY2FuJTIwY29uY2hhfGVufDB8fHx8MTc2NzU5NTg5MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mexican concha"
+    },
+    {
+      "id": "vanilla-bun",
+      "description": "A classic vanilla flavored Mexican bun.",
+      "imageUrl": "https://images.unsplash.com/photo-1627785097692-c98adf1acd20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dmFuaWxsYSUyMGNvbmNoYXxlbnwwfHx8fDE3Njc1OTU4OTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vanilla concha"
+    },
+    {
+      "id": "chocolate-bun",
+      "description": "A rich spiced chocolate flavored Mexican bun.",
+      "imageUrl": "https://images.unsplash.com/photo-1473014805482-c0098dc9e9b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaG9jb2xhdGUlMjBjb25jaGF8ZW58MHx8fHwxNzY3NTk1ODkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate concha"
+    }
+  ]
 }

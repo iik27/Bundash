@@ -28,6 +28,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const gameFrameRef = useRef<number>(0);
   const animationFrameId = useRef<number>(0);
+  const gameOverCalledRef = useRef(false);
 
   const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - (BASKET_WIDTH / 2), y: CANVAS_HEIGHT - 100, width: BASKET_WIDTH, height: BASKET_HEIGHT });
   const itemsRef = useRef<any[]>([]);
@@ -74,19 +75,22 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   
   // Game Timer
   useEffect(() => {
-    if (!imagesLoaded) return;
+    if (!imagesLoaded || timeLeft <= 0) return;
+
     const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          onGameOver(score);
-          return 0;
-        }
-        return prev - 1;
-      });
+        setTimeLeft(prev => prev - 1);
     }, 1000);
+
     return () => clearInterval(timer);
-  }, [score, onGameOver, imagesLoaded]);
+  }, [imagesLoaded, timeLeft]);
+
+  // Game Over Handler
+  useEffect(() => {
+    if (timeLeft <= 0 && !gameOverCalledRef.current) {
+        gameOverCalledRef.current = true;
+        onGameOver(score);
+    }
+  }, [timeLeft, score, onGameOver]);
 
   // Power-up timers
   useEffect(() => {
@@ -109,7 +113,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const gameLoop = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!ctx || !canvas) return;
+    if (!ctx || !canvas || timeLeft <= 0) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -233,10 +237,13 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     gameFrameRef.current++;
     animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, [score, timeLeft, activePowerUps, onGameOver]);
+  }, [score, timeLeft, activePowerUps]);
 
   useEffect(() => {
-    if (!imagesLoaded || timeLeft <= 0) return;
+    if (!imagesLoaded || timeLeft <= 0) {
+        cancelAnimationFrame(animationFrameId.current);
+        return;
+    };
     
     animationFrameId.current = requestAnimationFrame(gameLoop);
 
@@ -274,7 +281,3 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
-
-    
-    
-    

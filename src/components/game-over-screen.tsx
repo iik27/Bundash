@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FeedbackModal } from "./feedback-modal";
@@ -33,7 +34,12 @@ export default function GameOverScreen({ score, onRestart }: { score: number; on
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
           {scoreSubmitted ? (
-              <p className="text-lg text-green-700 dark:text-green-400">Skor Anda telah dikirim!</p>
+              <div className="flex flex-col items-center gap-4">
+                <p className="text-lg text-green-700 dark:text-green-400">Skor Anda telah dikirim!</p>
+                <Link href="/leaderboard" passHref>
+                    <Button>Lihat Papan Peringkat</Button>
+                </Link>
+              </div>
           ) : (
               <p className="text-muted-foreground">Kirim skormu dengan memberi kami umpan balik!</p>
           )}

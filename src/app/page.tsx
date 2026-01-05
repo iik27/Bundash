@@ -3,7 +3,6 @@
 import { useState } from "react";
 import GameCanvas from "@/components/game/game-canvas";
 import Header from "@/components/header";
-import Leaderboard from "@/components/leaderboard";
 import StartScreen from "@/components/start-screen";
 import GameOverScreen from "@/components/game-over-screen";
 import { useAuth } from "@/hooks/use-auth";
@@ -47,9 +46,8 @@ export default function Home() {
       <Header />
       <main className="flex-1 container mx-auto p-4 flex flex-col items-center justify-center">
         {gameState === "idle" && (
-          <div className="w-full flex flex-col lg:flex-row gap-8 items-center justify-center lg:items-start">
+          <div className="w-full flex items-center justify-center">
             <StartScreen onPlay={handlePlay} />
-            <Leaderboard />
           </div>
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import GameCanvas from "@/components/game/game-canvas";
 import Header from "@/components/header";
 import StartScreen from "@/components/start-screen";
@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type GameState = "idle" | "playing" | "gameover";
+const PLAYER_NAME_KEY = "bakerOldPlayerName";
 
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>("idle");
@@ -16,8 +17,14 @@ export default function Home() {
   const [playerName, setPlayerName] = useState("");
   const { user, loading } = useAuth();
 
-  const handlePlay = (name: string) => {
-    setPlayerName(name);
+  useEffect(() => {
+    const storedName = localStorage.getItem(PLAYER_NAME_KEY);
+    if (storedName) {
+      setPlayerName(storedName);
+    }
+  }, []);
+
+  const handlePlay = () => {
     setGameState("playing");
     setScore(0);
   };
@@ -29,7 +36,11 @@ export default function Home() {
 
   const handleRestart = () => {
     setGameState("idle");
-    setPlayerName("");
+  };
+
+  const handleNameSet = (name: string) => {
+    localStorage.setItem(PLAYER_NAME_KEY, name);
+    setPlayerName(name);
   };
   
   if (loading || !user) {
@@ -55,7 +66,12 @@ export default function Home() {
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (
-          <GameOverScreen score={score} playerName={playerName} onRestart={handleRestart} />
+          <GameOverScreen 
+            score={score} 
+            playerName={playerName} 
+            onRestart={handleRestart}
+            onNameSet={handleNameSet} 
+          />
         )}
       </main>
     </div>

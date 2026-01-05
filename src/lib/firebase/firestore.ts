@@ -51,8 +51,9 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
 
   if (existingScoreIndex !== -1) {
     if (mockScores[existingScoreIndex].score >= score) {
-      return; 
+      return; // Do nothing if the new score is not higher
     }
+    // If score is higher, remove the old one. The new one will be added.
     mockScores.splice(existingScoreIndex, 1);
   }
 
@@ -65,6 +66,7 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
   };
   mockScores.push(newScore);
 
+  // Re-sort the leaderboard
   mockScores.sort((a, b) => b.score - a.score);
 
   saveScoresToStorage(mockScores);

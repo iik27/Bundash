@@ -43,16 +43,6 @@ export function FeedbackModal({
     { id: "chocolate-bun", name: "Cokelat Rempah" },
   ];
 
-  const handleTimeout = () => {
-    setTimedOut(true);
-    if (!selectedBun) {
-      // If user hasn't selected anything, submit with empty feedback after timeout
-      handleSubmit(true);
-    }
-  };
-  
-  const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleTimeout);
-
   const handleSubmit = (isTimeout: boolean = false) => {
     if (!user) {
       toast({
@@ -93,8 +83,26 @@ export function FeedbackModal({
     });
   };
 
+  const handleTimeout = () => {
+    setTimedOut(true);
+    if (!selectedBun) {
+      // If user hasn't selected anything, submit with empty feedback after timeout
+      handleSubmit(true);
+    }
+  };
+  
+  const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleTimeout);
+
+  // Auto-submit if the timer runs out and a selection has been made
+  useEffect(() => {
+    if (timedOut && selectedBun) {
+      handleSubmit(true);
+    }
+  }, [timedOut, selectedBun]);
+
+
   return (
-    <Dialog open={true}>
+    <Dialog open={true} onOpenChange={(open) => !open && onSubmitted()}>
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Buka Skor Anda!</DialogTitle>

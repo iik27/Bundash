@@ -5,19 +5,41 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FeedbackModal } from "./feedback-modal";
+import { PlayerNameModal } from "./player-name-modal";
 
-export default function GameOverScreen({ score, playerName, onRestart }: { score: number; playerName: string; onRestart: () => void }) {
+export default function GameOverScreen({ 
+  score, 
+  playerName, 
+  onRestart,
+  onNameSet 
+}: { 
+  score: number; 
+  playerName: string; 
+  onRestart: () => void;
+  onNameSet: (name: string) => void;
+}) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const [showNameModal, setShowNameModal] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!scoreSubmitted) {
-        setShowFeedback(true);
+        if (!playerName) {
+          setShowNameModal(true);
+        } else {
+          setShowFeedback(true);
+        }
       }
     }, 1000);
     return () => clearTimeout(timer);
-  }, [scoreSubmitted]);
+  }, [scoreSubmitted, playerName]);
+
+  const handleNameSubmitted = (name: string) => {
+    onNameSet(name);
+    setShowNameModal(false);
+    setShowFeedback(true);
+  };
   
   const handleScoreSubmitted = () => {
     setScoreSubmitted(true);
@@ -29,7 +51,7 @@ export default function GameOverScreen({ score, playerName, onRestart }: { score
       <Card className="text-center shadow-lg animate-in fade-in zoom-in-95">
         <CardHeader>
           <CardTitle className="font-headline text-5xl text-accent">Permainan Selesai</CardTitle>
-          <CardDescription>Skor akhir Anda, {playerName}</CardDescription>
+          <CardDescription>Skor akhir Anda, {playerName || 'Pemain'}</CardDescription>
           <p className="text-6xl font-bold text-primary">{score}</p>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
@@ -46,7 +68,8 @@ export default function GameOverScreen({ score, playerName, onRestart }: { score
           <Button onClick={onRestart} variant="outline" size="lg">Main Lagi</Button>
         </CardContent>
       </Card>
-      {showFeedback && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}
+      {showNameModal && <PlayerNameModal onNameSubmit={handleNameSubmitted} />}
+      {showFeedback && playerName && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}
     </div>
   );
 }

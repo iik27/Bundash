@@ -102,16 +102,17 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     if (!imagesLoaded) return;
     
     const timer = setInterval(() => {
-      const newTime = timeLeftRef.current - 1;
-      if (newTime <= 0) {
+      // Use a ref for timeLeft to ensure we have the latest value
+      if (timeLeftRef.current <= 1) {
         updateTimeLeft(0);
         if (!gameOverCalledRef.current) {
           gameOverCalledRef.current = true;
           cancelAnimationFrame(animationFrameId.current);
           onGameOver(scoreRef.current);
         }
+        clearInterval(timer);
       } else {
-        updateTimeLeft(newTime);
+        updateTimeLeft(timeLeftRef.current - 1);
       }
     }, 1000);
 
@@ -189,12 +190,15 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             const distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance < 150) { 
+                const magnetStrength = 3;
                 if (item.type === 'goodBun' || item.type === 'time' || item.type === 'multiplier' || item.type === 'magnet') {
-                    item.x += dx / distance * 3;
-                    item.y += dy / distance * 3;
+                    // Attract good items
+                    item.x += (dx / distance) * magnetStrength;
+                    item.y += (dy / distance) * magnetStrength;
                 } else if (item.type === 'burntBun') {
-                    item.x -= dx / distance * 3;
-                    item.y -= dy / distance * 3;
+                    // Repel bad items
+                    item.x -= (dx / distance) * magnetStrength;
+                    item.y -= (dy / distance) * magnetStrength;
                 }
             }
         } 
@@ -238,14 +242,14 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     });
 
     ctx.fillStyle = "hsl(var(--accent))";
-    ctx.font = "bold 30px 'Playfair Display', serif";
+    ctx.font = "bold 30px 'Bangers', cursive";
     ctx.fillText(`Skor: ${scoreRef.current}`, 20, 40);
     ctx.textAlign = "right";
     ctx.fillText(`Waktu: ${timeLeftRef.current}`, canvas.width - 20, 40);
     ctx.textAlign = "left";
 
     let powerUpYOffset = 80;
-    ctx.font = "bold 18px 'PT Sans', sans-serif";
+    ctx.font = "bold 18px 'Anton', sans-serif";
     if ((activePowerUpsRef.current.magnet ?? 0) > 0) {
         ctx.fillStyle = "rgba(0, 150, 255, 0.8)";
         ctx.fillText(`Magnet: ${activePowerUpsRef.current.magnet}s`, 20, powerUpYOffset);
@@ -268,8 +272,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // Reset game state when starting
     gameOverCalledRef.current = false;
     itemsRef.current = [];
+    scoreRef.current = 0;
     updateScore(0);
+    timeLeftRef.current = GAME_DURATION;
     updateTimeLeft(GAME_DURATION);
+    activePowerUpsRef.current = {};
     updateActivePowerUps({});
 
     animationFrameId.current = requestAnimationFrame(gameLoop);

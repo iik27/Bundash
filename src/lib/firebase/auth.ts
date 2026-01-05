@@ -1,4 +1,4 @@
 "use client";
 
-// This file is intended to hold Firebase Authentication helper functions.
-// For this application, the core logic is handled in the AuthProvider.
+// File ini dimaksudkan untuk menampung fungsi bantuan Firebase Authentication.
+// Logika otentikasi inti untuk aplikasi ini saat ini ditangani di AuthProvider.

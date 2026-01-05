@@ -1,8 +1,6 @@
 
 "use client";
 
-import type { Unsubscribe } from "firebase/firestore";
-
 export interface Score {
   id: string;
   userId: string;
@@ -40,15 +38,21 @@ const saveScoresToStorage = (scores: Score[]) => {
 let mockScores: Score[] = getScoresFromStorage();
 let nextId = mockScores.length > 0 ? Math.max(...mockScores.map(s => parseInt(s.id, 10))) + 1 : 1;
 
+// Array to hold listener callbacks
+let listeners: ((scores: Score[]) => void)[] = [];
+
+// Function to notify all listeners about score changes
+const notifyListeners = () => {
+  listeners.forEach(callback => callback(mockScores));
+};
+
 const addMockScore = (userId: string, playerName: string, score: number) => {
-  // Check if user already has a score that is higher or equal
   const existingScoreIndex = mockScores.findIndex(s => s.userId === userId);
 
   if (existingScoreIndex !== -1) {
     if (mockScores[existingScoreIndex].score >= score) {
-      return; // Don't add if a better or equal score exists
+      return; 
     }
-    // Remove the old, lower score
     mockScores.splice(existingScoreIndex, 1);
   }
 
@@ -61,30 +65,30 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
   };
   mockScores.push(newScore);
 
-  // Sort scores descending
   mockScores.sort((a, b) => b.score - a.score);
 
-  // Save updated scores to localStorage
   saveScoresToStorage(mockScores);
+  notifyListeners(); // Notify listeners of the change
 };
 
 const getMockScores = (callback: (scores: Score[]) => void) => {
+  // Add the new callback to the listeners array
+  listeners.push(callback);
+  
   // Immediately call back with the current scores
   callback(mockScores);
 
-  // Since we are not using a real-time database, we can't truly subscribe to changes.
-  // We'll just return a dummy unsubscribe function.
-  // The component will re-fetch if it's remounted, which will show the latest scores from memory.
-  return () => {};
+  // Return an unsubscribe function
+  return () => {
+    listeners = listeners.filter(l => l !== callback);
+  };
 };
 
 
 export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
-  // Always use the mock implementation for now.
   addMockScore(userId, playerName, score);
 };
 
-export const getLeaderboard = (callback: (scores: Score[]) => void): Unsubscribe => {
-    // Always use the mock implementation for now.
+export const getLeaderboard = (callback: (scores: Score[]) => void) => {
     return getMockScores(callback);
 };

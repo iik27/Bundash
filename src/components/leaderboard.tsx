@@ -8,7 +8,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Award, MoreHorizontal } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
-import { Separator } from "./ui/separator";
 
 export default function Leaderboard() {
   const [scores, setScores] = useState<Score[]>([]);
@@ -62,7 +61,7 @@ export default function Leaderboard() {
               </TableHeader>
               <TableBody>
                 {top10Scores.map((score, index) => (
-                  <TableRow key={score.id}>
+                  <TableRow key={score.id} className={user?.uid === score.userId ? "bg-secondary/80" : ""}>
                     <TableCell className="font-medium text-lg">{index + 1}</TableCell>
                     <TableCell>{score.playerName || `Pemain-${score.userId.substring(0, 6)}`}</TableCell>
                     <TableCell className="text-right font-bold text-lg text-primary">{score.score}</TableCell>
@@ -78,7 +77,7 @@ export default function Leaderboard() {
                 </div>
                 <Table>
                     <TableBody>
-                        <TableRow className="bg-secondary/50">
+                        <TableRow className="bg-secondary/80">
                             <TableCell className="font-medium text-lg">{currentUserScoreIndex + 1}</TableCell>
                             <TableCell>{scores[currentUserScoreIndex].playerName} (Anda)</TableCell>
                             <TableCell className="text-right font-bold text-lg text-primary">{scores[currentUserScoreIndex].score}</TableCell>

@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -25,15 +26,15 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Data tidak valid." };
   }
 
-  const { score, feedback, timeRemaining, userId, playerName } = parsed.data;
+  const { score, feedback, userId, playerName } = parsed.data;
 
-  // Skor hanya bisa dikirim jika pemain memberikan umpan balik.
-  const scoreSubmissionUnlocked = feedback.length > 0 && feedback !== "Tidak ada pilihan";
+  // Skor hanya bisa dikirim jika pemain memberikan umpan balik (memilih rasa roti).
+  const scoreSubmissionUnlocked = feedback !== "Tidak ada pilihan";
 
   if (!scoreSubmissionUnlocked) {
     return {
       success: false,
-      message: "Pengiriman skor tidak terbuka. Apakah Anda sudah memilih rasa favorit?",
+      message: "Pengiriman skor gagal. Anda harus memilih rasa roti favorit.",
     };
   }
 
@@ -42,7 +43,6 @@ export async function submitScoreAndFeedback(formData: {
     
     revalidatePath("/");
     revalidatePath("/leaderboard");
-
 
     // Milestone for discount code
     if (score > 1000) {

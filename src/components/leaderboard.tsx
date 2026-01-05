@@ -5,12 +5,15 @@ import { useEffect, useState } from "react";
 import { getLeaderboard, type Score } from "@/lib/firebase/firestore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import { Award } from "lucide-react";
+import { Award, MoreHorizontal } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
+import { Separator } from "./ui/separator";
 
 export default function Leaderboard() {
   const [scores, setScores] = useState<Score[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     const unsubscribe = getLeaderboard((newScores) => {
@@ -22,6 +25,10 @@ export default function Leaderboard() {
       if(unsubscribe) unsubscribe();
     };
   }, []);
+
+  const top10Scores = scores.slice(0, 10);
+  const currentUserScoreIndex = user ? scores.findIndex(score => score.userId === user.uid) : -1;
+  const isUserInTop10 = currentUserScoreIndex !== -1 && currentUserScoreIndex < 10;
   
   return (
     <Card className="w-full max-w-md shadow-lg animate-in fade-in zoom-in-95">
@@ -54,7 +61,7 @@ export default function Leaderboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {scores.map((score, index) => (
+                {top10Scores.map((score, index) => (
                   <TableRow key={score.id}>
                     <TableCell className="font-medium text-lg">{index + 1}</TableCell>
                     <TableCell>{score.playerName || `Pemain-${score.userId.substring(0, 6)}`}</TableCell>
@@ -63,6 +70,24 @@ export default function Leaderboard() {
                 ))}
               </TableBody>
             </Table>
+
+            {!isUserInTop10 && currentUserScoreIndex !== -1 && (
+              <>
+                <div className="flex items-center justify-center my-2">
+                    <MoreHorizontal className="text-muted-foreground" />
+                </div>
+                <Table>
+                    <TableBody>
+                        <TableRow className="bg-secondary/50">
+                            <TableCell className="font-medium text-lg">{currentUserScoreIndex + 1}</TableCell>
+                            <TableCell>{scores[currentUserScoreIndex].playerName} (Anda)</TableCell>
+                            <TableCell className="text-right font-bold text-lg text-primary">{scores[currentUserScoreIndex].score}</TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+              </>
+            )}
+
             {scores.length === 0 && !loading && (
               <p className="text-center text-muted-foreground p-4">Belum ada skor. Jadilah yang pertama!</p>
             )}

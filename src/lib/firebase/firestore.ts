@@ -1,5 +1,5 @@
 
-import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, Unsubscribe } from "firebase/firestore";
+import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, Unsubscribe, Unsubscribe, writeBatch, getDocs } from "firebase/firestore";
 import { db } from "./config";
 
 const LEADERBOARD_COLLECTION = "leaderboard";
@@ -12,29 +12,15 @@ export interface Score {
   createdAt: any;
 }
 
-const isMockAuth = process.env.NEXT_PUBLIC_MOCK_AUTH === 'true';
-let mockScores: Score[] = [
-    { id: "1", userId: "mock-user-1", playerName: "Pemain Jago", score: 1200, createdAt: new Date() },
-    { id: "2", userId: "mock-user-2", playerName: "Raja Roti", score: 950, createdAt: new Date() },
-    { id: "3", userId: "mock-user-3", playerName: "Master Concha", score: 800, createdAt: new Date() },
-];
-
-
 export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
-  if (isMockAuth || !db) {
-    console.log("Mock Mode: Menambahkan skor ke leaderboard tiruan.");
-    const newScore: Score = {
-        id: (mockScores.length + 1).toString(),
-        userId,
-        playerName,
-        score,
-        createdAt: new Date(),
-    };
-    mockScores.push(newScore);
-    mockScores.sort((a, b) => b.score - a.score);
-    mockScores = mockScores.slice(0, 10);
+  if (!db) {
+    console.error("Firestore DB is not initialized.");
     return;
   }
+  
+  // In a real app, you might want to use a transaction to check
+  // if the new score is higher than the user's existing score.
+  // For simplicity, we'll just add the new score.
   try {
     await addDoc(collection(db, LEADERBOARD_COLLECTION), {
       userId,
@@ -49,23 +35,32 @@ export const addScoreToLeaderboard = async (userId: string, playerName: string, 
 };
 
 export const getLeaderboard = (callback: (scores: Score[]) => void): Unsubscribe | undefined => {
-    if (isMockAuth || !db) {
-        console.log("Mock Mode: Mengambil leaderboard tiruan.");
-        callback(mockScores);
-        return () => {}; // Return an empty unsubscribe function
+    if (!db) {
+        console.error("Firestore DB is not initialized.");
+        callback([]);
+        return () => {};
     }
     
-  const q = query(collection(db, LEADERBOARD_COLLECTION), orderBy("score", "desc"), limit(10));
+  const q = query(collection(db, LEADERBOARD_COLLECTION), orderBy("score", "desc"));
   
   const unsubscribe = onSnapshot(q, (querySnapshot) => {
     const scores: Score[] = [];
+    const userScores: { [userId: string]: Score } = {};
+
     querySnapshot.forEach((doc) => {
-      scores.push({ id: doc.id, ...doc.data() } as Score);
+      const data = doc.data() as Omit<Score, 'id'>;
+      // Keep only the highest score for each user
+      if (!userScores[data.userId] || data.score > userScores[data.userId].score) {
+          userScores[data.userId] = { id: doc.id, ...data };
+      }
     });
-    callback(scores);
+
+    const uniqueScores = Object.values(userScores);
+    uniqueScores.sort((a,b) => b.score - a.score);
+
+    callback(uniqueScores);
   }, (error) => {
     console.error("Error fetching leaderboard:", error);
-    // In case of error (e.g. offline), we can fallback to empty or cached scores
     callback([]);
   });
 

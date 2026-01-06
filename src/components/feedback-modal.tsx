@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useGameTimer } from "@/hooks/use-game-timer";
@@ -37,14 +37,13 @@ export function FeedbackModal({
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [selectedBun, setSelectedBun] = useState<string | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
 
   const bunOptions = [
     { id: "vanilla-bun", name: "Roti Vanilla" },
     { id: "chocolate-bun", name: "Roti Coklat" },
   ];
 
-  const handleSubmit = (isTimeout: boolean = false) => {
+  const handleSubmit = () => {
     if (!user) {
       toast({
         title: "Error",
@@ -52,6 +51,15 @@ export function FeedbackModal({
         variant: "destructive",
       });
       return;
+    }
+
+    if (!selectedBun) {
+        toast({
+            title: "Pilih Rasa",
+            description: "Silakan pilih rasa roti favorit Anda untuk membantu kami!",
+            variant: "destructive",
+        });
+        return;
     }
 
     startTransition(async () => {
@@ -77,21 +85,22 @@ export function FeedbackModal({
       onSubmitted();
     });
   };
-
-  const handleTimeout = () => {
-    setTimedOut(true);
-    handleSubmit(true);
-  };
   
-  const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleTimeout);
+  const handleDialogClose = () => {
+    if (!isPending) {
+      onSubmitted();
+    }
+  }
+
+  const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleDialogClose);
 
   return (
-    <Dialog open={true} onOpenChange={(open) => !open && onSubmitted()}>
+    <Dialog open={true} onOpenChange={(open) => !open && handleDialogClose()}>
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Kirim Skor Anda!</DialogTitle>
           <DialogDescription>
-            Skor Anda akan dikirim dalam {timeLeft} detik. Ingin membantu kami? Pilih rasa favorit baru Anda!
+            Bantu kami berinovasi! Pilih rasa favorit baru Anda untuk mengirim skor. Jendela ini akan tertutup dalam {timeLeft} detik.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -100,11 +109,10 @@ export function FeedbackModal({
             return (
               <Card
                 key={bun.id}
-                onClick={() => !timedOut && setSelectedBun(bun.name)}
+                onClick={() => setSelectedBun(bun.name)}
                 className={cn(
                   "cursor-pointer transition-all",
-                  selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
-                  timedOut && "opacity-50 cursor-not-allowed"
+                  selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md"
                 )}
               >
                 <CardContent className="p-4 flex flex-col items-center gap-2">
@@ -132,8 +140,8 @@ export function FeedbackModal({
         
         <DialogFooter>
           <Button
-            onClick={() => handleSubmit()}
-            disabled={isPending || timedOut}
+            onClick={handleSubmit}
+            disabled={isPending || !selectedBun}
           >
             {isPending ? (
               <>

@@ -38,7 +38,7 @@ export async function submitScoreAndFeedback(formData: {
 
     return { success: true, message: "Skor berhasil dikirim!" };
   } catch (error) {
-    console.error(error);
+    console.error("Error submitting score:", error);
     return { success: false, message: "Gagal mengirimkan skor." };
   }
 }

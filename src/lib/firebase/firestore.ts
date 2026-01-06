@@ -55,12 +55,10 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
     if (mockScores[existingScoreIndex].score < score) {
       // Update the score if the new one is higher
       mockScores[existingScoreIndex].score = score;
-      mockScores[existingScoreIndex].playerName = playerName; // Also update player name
+      mockScores[existingScoreIndex].playerName = playerName;
       mockScores[existingScoreIndex].createdAt = new Date().toISOString();
-    } else {
-      // If the new score is not higher, do nothing
-      return;
     }
+    // If the new score is not higher, do nothing
   } else {
     // If the user doesn't exist, add a new score entry
     const newScore: Score = {
@@ -93,6 +91,7 @@ const getMockScores = (callback: (scores: Score[]) => void) => {
 
 
 export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
+  // Simulate async operation if needed
   addMockScore(userId, playerName, score);
 };
 

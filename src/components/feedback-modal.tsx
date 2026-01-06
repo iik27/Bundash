@@ -67,16 +67,14 @@ export function FeedbackModal({
           title: "Sukses!",
           description: result.discountCode ? `${successMessage} Anda mendapatkan diskon! Kode: ${result.discountCode}` : successMessage,
         });
-        onSubmitted();
       } else {
         toast({
           title: "Error",
           description: result.message,
           variant: "destructive",
         });
-        // still close modal but dont mark as submitted
-        onSubmitted();
       }
+      onSubmitted();
     });
   };
 

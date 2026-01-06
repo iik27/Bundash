@@ -31,7 +31,7 @@ export async function submitScoreAndFeedback(formData: {
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    // Always add the score, regardless of feedback.
+    // Always add/update the score.
     addScoreToLocalStorage(userId, playerName, score);
     
     // Add feedback only if it exists (i.e., a bun was selected).

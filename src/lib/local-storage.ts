@@ -55,10 +55,11 @@ export const addScoreToLocalStorage = (userId: string, playerName: string, score
   const existingScoreIndex = scores.findIndex(s => s.userId === userId);
 
   if (existingScoreIndex !== -1) {
-    // User exists, update score only if the new one is higher
+    // User exists. ALWAYS update player name.
+    scores[existingScoreIndex].playerName = playerName;
+    // ONLY update score if the new one is higher.
     if (scores[existingScoreIndex].score < score) {
       scores[existingScoreIndex].score = score;
-      scores[existingScoreIndex].playerName = playerName; // Also update name in case it changed
       scores[existingScoreIndex].createdAt = new Date().toISOString();
     }
   } else {

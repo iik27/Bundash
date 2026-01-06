@@ -3,10 +3,12 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { upsertScore, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
-// Schema is now very loose to ensure reliability.
-// Score has no minimum. Player name can be empty.
+// NOTE: This file is currently not used for local storage operations
+// as they have been moved to the client-side to correctly interact
+// with the browser's localStorage. If you migrate to a server database,
+// you can repurpose this file.
+
 const submitSchema = z.object({
   score: z.number(),
   userId: z.string().min(1),
@@ -23,36 +25,14 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
-    // This should rarely happen now with the loose schema.
-    console.error("Validation failed:", parsed.error.flatten().fieldErrors);
     return { success: false, message: "Data yang dikirim tidak valid." };
   }
-
-  const { score, userId, playerName, feedback } = parsed.data;
   
-  try {
-    // Always add/update the score.
-    upsertScore(userId, playerName, score);
-    
-    // Add feedback only if it was provided.
-    if (feedback) {
-      addFeedbackToLocalStorage(userId, playerName, feedback);
-    }
-    
-    // Revalidate paths to ensure admin and leaderboard pages show new data.
-    revalidatePath("/");
-    revalidatePath("/leaderboard");
-    revalidatePath("/admin");
+  // Revalidate paths to ensure admin and leaderboard pages can fetch new data
+  // if they were server-rendered pages using this action.
+  revalidatePath("/");
+  revalidatePath("/leaderboard");
+  revalidatePath("/admin");
 
-    // Milestone for discount code.
-    if (score > 1000) {
-      const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
-      return { success: true, message: `Skor terkirim!`, discountCode };
-    }
-
-    return { success: true, message: "Skor berhasil dikirim!" };
-  } catch (error) {
-    console.error("Error submitting data to localStorage:", error);
-    return { success: false, message: "Gagal menyimpan data ke local storage." };
-  }
+  return { success: true, message: "Operasi server berhasil (placeholder)." };
 }

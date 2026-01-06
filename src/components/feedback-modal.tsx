@@ -2,10 +2,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { submitScoreAndFeedback } from "@/app/actions";
+import { upsertScore, addFeedbackToLocalStorage } from "@/lib/local-storage";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +31,7 @@ export function FeedbackModal({
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [isPending, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(false);
   const [selectedBun, setSelectedBun] = useState<string | null>(null);
 
   const bunOptions = [
@@ -40,7 +40,7 @@ export function FeedbackModal({
   ];
 
   const handleSubmit = useCallback(async () => {
-    if (isPending || !user) {
+    if (!user) {
       toast({
         title: "Error",
         description: "Tidak dapat mengirim, pengguna belum siap.",
@@ -49,38 +49,44 @@ export function FeedbackModal({
       return;
     }
     
-    startTransition(async () => {
-      const result = await submitScoreAndFeedback({
-        score,
-        userId: user.uid,
-        playerName: playerName,
-        feedback: selectedBun || undefined,
+    setIsLoading(true);
+
+    try {
+      // Logic is now fully client-side.
+      // Directly call localStorage functions.
+      upsertScore(user.uid, playerName, score);
+
+      if (selectedBun) {
+        addFeedbackToLocalStorage(user.uid, playerName, selectedBun);
+      }
+      
+      const discountCode = score > 1000 ? `BUNMASTER-${user.uid.substring(0, 4)}-${score}` : null;
+      const successMessage = discountCode 
+        ? `Anda mendapatkan diskon! Kode: ${discountCode}`
+        : `Skor untuk ${playerName} berhasil dikirim!`;
+
+      toast({
+        title: "Sukses!",
+        description: successMessage,
       });
 
-      if (result.success) {
-        const successMessage = result.discountCode 
-          ? `Anda mendapatkan diskon! Kode: ${result.discountCode}`
-          : `Skor untuk ${playerName} berhasil dikirim!`;
-        toast({
-          title: "Sukses!",
-          description: successMessage,
-        });
-        onSubmitted(); // Tutup modal dan perbarui UI setelah sukses
-      } else {
-        toast({
-          title: "Gagal Mengirim Skor",
-          description: result.message,
-          variant: "destructive",
-        });
-      }
-    });
-  }, [isPending, user, score, playerName, selectedBun, onSubmitted, toast]);
+      // Trigger the parent component to close the modal and update UI
+      onSubmitted();
+
+    } catch (error) {
+      console.error("Failed to save to localStorage", error);
+      toast({
+        title: "Gagal Mengirim Skor",
+        description: "Terjadi kesalahan saat menyimpan data.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user, score, playerName, selectedBun, onSubmitted, toast]);
   
-  // Fungsi ini dipanggil saat dialog mencoba menutup (misalnya, klik di luar atau tombol Esc)
   const handleOpenChange = (open: boolean) => {
-    // Hanya izinkan penutupan jika tidak sedang dalam proses pengiriman.
-    // Jika dialog ditutup, panggil onSubmitted untuk membersihkan state di parent.
-    if (!open && !isPending) {
+    if (!open && !isLoading) {
         onSubmitted();
     }
   };
@@ -90,12 +96,10 @@ export function FeedbackModal({
       <DialogContent 
         className="sm:max-w-[425px] md:max-w-2xl" 
         onInteractOutside={(e) => {
-          // Mencegah penutupan dialog saat mengklik di luar jika sedang loading.
-          if(isPending) e.preventDefault();
+          if(isLoading) e.preventDefault();
         }}
         onEscapeKeyDown={(e) => {
-            // Mencegah penutupan dialog dengan tombol Escape jika sedang loading.
-            if(isPending) e.preventDefault();
+            if(isLoading) e.preventDefault();
         }}
       >
         <DialogHeader>
@@ -110,11 +114,11 @@ export function FeedbackModal({
             return (
               <Card
                 key={bun.id}
-                onClick={() => !isPending && setSelectedBun(bun.name)}
+                onClick={() => !isLoading && setSelectedBun(bun.name)}
                 className={cn(
                   "cursor-pointer transition-all",
                   selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
-                  isPending ? "cursor-not-allowed opacity-60" : ""
+                  isLoading ? "cursor-not-allowed opacity-60" : ""
                 )}
               >
                 <CardContent className="p-4 flex flex-col items-center gap-2">
@@ -138,10 +142,10 @@ export function FeedbackModal({
         <DialogFooter>
           <Button
             onClick={handleSubmit}
-            disabled={isPending}
+            disabled={isLoading}
             className="w-full"
           >
-            {isPending ? (
+            {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Mengirim...

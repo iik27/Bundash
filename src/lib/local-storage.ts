@@ -54,7 +54,6 @@ export const addScoreToLocalStorage = (userId: string, playerName: string, score
   const scores = getFromStorage<Score>(LEADERBOARD_KEY);
   const existingScoreIndex = scores.findIndex(s => s.userId === userId);
 
-  // Perbaikan Kritis: Menggunakan nama variabel yang benar (existingScoreIndex)
   if (existingScoreIndex !== -1) {
     // Pemain sudah ada. SELALU perbarui nama pemain mereka.
     scores[existingScoreIndex].playerName = playerName;

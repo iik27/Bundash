@@ -32,7 +32,7 @@ export async function submitScoreAndFeedback(formData: {
     // Selalu tambahkan/perbarui skor.
     addScoreToLocalStorage(userId, playerName, score);
     
-    // Tambahkan umpan balik hanya jika ada (pemain memilih rasa roti).
+    // Tambahkan umpan balik hanya jika ada.
     if (feedback) {
       addFeedbackToLocalStorage(userId, playerName, feedback);
     }

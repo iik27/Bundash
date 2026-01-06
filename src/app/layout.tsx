@@ -4,8 +4,8 @@ import { AuthProvider } from '@/components/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Baker Old: Kejar Roti!',
-  description: 'Tangkap roti Meksiko yang lezat dan bantu kami berinovasi!',
+  title: 'Baker Old: Bun Dash!',
+  description: 'Tangkap semua roti Baker Old yang lezat dan bantu kami berinovasi!',
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bangers&display=swap"
           rel="stylesheet"
         />
       </head>

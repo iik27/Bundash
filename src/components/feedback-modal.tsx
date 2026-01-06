@@ -39,8 +39,8 @@ export function FeedbackModal({
   const [timedOut, setTimedOut] = useState(false);
 
   const bunOptions = [
-    { id: "vanilla-bun", name: "Vanila Klasik" },
-    { id: "chocolate-bun", name: "Cokelat Rempah" },
+    { id: "vanilla-bun", name: "Roti Vanilla" },
+    { id: "chocolate-bun", name: "Roti Coklat" },
   ];
 
   const handleSubmit = (isTimeout: boolean = false) => {

@@ -10,7 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Anton', 'sans-serif'],
+        body: ['sans-serif'],
         headline: ['Bangers', 'cursive'],
         code: ['monospace'],
       },

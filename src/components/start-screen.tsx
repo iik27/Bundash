@@ -14,10 +14,10 @@ export default function StartScreen({ onPlay }: { onPlay: () => void }) {
       <CardHeader className="items-center">
         <MexicanBunIcon className="w-20 h-20 text-primary" />
         <CardTitle className="font-headline text-4xl pt-2">
-          Selamat Datang di Kejar Roti!
+          Baker Old: Bun Dash!
         </CardTitle>
         <CardDescription className="text-base">
-          Kampanye inovasi yang baru dipanggang.
+          Inovasi yang baru dan bantu kami mencapainya.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
@@ -33,7 +33,7 @@ export default function StartScreen({ onPlay }: { onPlay: () => void }) {
             />
         )}
         <p className="text-muted-foreground max-w-sm">
-          Tangkap roti Meksiko yang lezat dan hindari yang gosong! Bantu kami memilih rasa favorit baru dan naiki papan peringkat.
+          Tangkap semua roti Baker Old yang lezat dan hindari roti yang gosong! Bantu kami memilih inovasi rasa terbaru dan sebarkan peringkat permainanmu.
         </p>
         <Button onClick={onPlay} size="lg" className="font-bold text-lg animate-pulse">
           Main Sekarang

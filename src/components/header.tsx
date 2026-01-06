@@ -10,7 +10,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
             <MexicanBunIcon className="w-8 h-8 text-primary" />
             <h1 className="text-2xl font-headline font-bold text-accent">
-            Baker Old: Kejar Roti!
+            Baker Old: Bun Dash!
             </h1>
         </div>
         <Link href="/leaderboard" passHref>

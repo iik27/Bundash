@@ -79,6 +79,7 @@ export function FeedbackModal({
   // Fungsi ini dipanggil saat dialog mencoba menutup (misalnya, klik di luar atau tombol Esc)
   const handleOpenChange = (open: boolean) => {
     // Hanya izinkan penutupan jika tidak sedang dalam proses pengiriman.
+    // Jika dialog ditutup, panggil onSubmitted untuk membersihkan state di parent.
     if (!open && !isPending) {
         onSubmitted();
     }
@@ -86,10 +87,17 @@ export function FeedbackModal({
 
   return (
     <Dialog open={true} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[425px] md:max-w-2xl" onInteractOutside={(e) => {
-          // Mencegah penutupan dialog saat mengklik di luar, kecuali sedang tidak mengirim.
+      <DialogContent 
+        className="sm:max-w-[425px] md:max-w-2xl" 
+        onInteractOutside={(e) => {
+          // Mencegah penutupan dialog saat mengklik di luar jika sedang loading.
           if(isPending) e.preventDefault();
-      }}>
+        }}
+        onEscapeKeyDown={(e) => {
+            // Mencegah penutupan dialog dengan tombol Escape jika sedang loading.
+            if(isPending) e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Kirim Skor & Beri Umpan Balik</DialogTitle>
           <DialogDescription>
@@ -102,10 +110,11 @@ export function FeedbackModal({
             return (
               <Card
                 key={bun.id}
-                onClick={() => setSelectedBun(bun.name)}
+                onClick={() => !isPending && setSelectedBun(bun.name)}
                 className={cn(
                   "cursor-pointer transition-all",
-                  selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md"
+                  selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
+                  isPending ? "cursor-not-allowed opacity-60" : ""
                 )}
               >
                 <CardContent className="p-4 flex flex-col items-center gap-2">
@@ -138,7 +147,7 @@ export function FeedbackModal({
                 Mengirim...
               </>
             ) : (
-              selectedBun ? `Kirim Skor dengan Rasa ${selectedBun.split(' ')[1]}` : "Kirim Skor Saja"
+              "Kirim Skor"
             )}
           </Button>
         </DialogFooter>

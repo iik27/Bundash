@@ -5,12 +5,14 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
-// Skema disederhanakan dan dibuat lebih longgar untuk mengakomodasi alur yang lebih andal.
+// Skema disederhanakan untuk memastikan keandalan.
+// Skor tidak lagi memiliki minimum untuk menangani skor negatif.
+// Nama pemain bisa kosong.
 const submitSchema = z.object({
-  score: z.number().min(0),
+  score: z.number(),
   userId: z.string().min(1),
-  playerName: z.string(), // Mengizinkan string kosong
-  feedback: z.string().optional(), // Umpan balik sekarang opsional dan berupa string
+  playerName: z.string(), 
+  feedback: z.string().optional(),
 });
 
 export async function submitScoreAndFeedback(formData: {

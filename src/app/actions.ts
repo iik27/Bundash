@@ -3,11 +3,10 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
+import { upsertScore, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
-// Skema disederhanakan secara maksimal untuk memastikan keandalan.
-// Skor tidak lagi memiliki batasan minimum.
-// Nama pemain boleh kosong.
+// Schema is now very loose to ensure reliability.
+// Score has no minimum. Player name can be empty.
 const submitSchema = z.object({
   score: z.number(),
   userId: z.string().min(1),
@@ -24,6 +23,7 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
+    // This should rarely happen now with the loose schema.
     console.error("Validation failed:", parsed.error.flatten().fieldErrors);
     return { success: false, message: "Data yang dikirim tidak valid." };
   }
@@ -31,20 +31,20 @@ export async function submitScoreAndFeedback(formData: {
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    // Selalu tambahkan/perbarui skor.
-    addScoreToLocalStorage(userId, playerName, score);
+    // Always add/update the score.
+    upsertScore(userId, playerName, score);
     
-    // Tambahkan umpan balik hanya jika ada.
+    // Add feedback only if it was provided.
     if (feedback) {
       addFeedbackToLocalStorage(userId, playerName, feedback);
     }
     
-    // Revalidasi path untuk memastikan halaman admin dan papan peringkat menampilkan data baru.
+    // Revalidate paths to ensure admin and leaderboard pages show new data.
     revalidatePath("/");
     revalidatePath("/leaderboard");
     revalidatePath("/admin");
 
-    // Milestone untuk kode diskon.
+    // Milestone for discount code.
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
       return { success: true, message: `Skor terkirim!`, discountCode };
@@ -56,4 +56,3 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Gagal menyimpan data ke local storage." };
   }
 }
-

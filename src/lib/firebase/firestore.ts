@@ -54,7 +54,7 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
     // If the user exists, check if the new score is higher
     if (mockScores[existingScoreIndex].score < score) {
       // Update the score if the new one is higher
-      mockScores[existingScoreİndex].score = score;
+      mockScores[existingScoreIndex].score = score;
       mockScores[existingScoreIndex].playerName = playerName; // Also update player name
       mockScores[existingScoreIndex].createdAt = new Date().toISOString();
     } else {

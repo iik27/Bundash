@@ -130,6 +130,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             newActivePowerUps[key] -= 1;
             changed = true;
           }
+          if (newActivePowerUps[key] === 0) {
+            delete newActivePowerUps[key]; // Clean up expired power-ups
+            changed = true;
+          }
         });
         return changed ? newActivePowerUps : prev;
       });
@@ -193,12 +197,12 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
                 const magnetStrength = 3;
                 if (item.type === 'goodBun' || item.type === 'time' || item.type === 'multiplier' || item.type === 'magnet') {
                     // Attract good items
-                    item.x += (dx / distance) * magnetStrength;
-                    item.y += (dy / distance) * magnetStrength;
-                } else if (item.type === 'burntBun') {
-                    // Repel bad items
                     item.x -= (dx / distance) * magnetStrength;
                     item.y -= (dy / distance) * magnetStrength;
+                } else if (item.type === 'burntBun') {
+                    // Repel bad items
+                    item.x += (dx / distance) * magnetStrength;
+                    item.y += (dy / distance) * magnetStrength;
                 }
             }
         } 
@@ -224,7 +228,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               updateScore(Math.max(0, scoreRef.current - 1));
               break;
             case "time":
-              updateTimeLeft(timeLeftRef.current + 5);
+              updateTimeLeft(Math.min(GAME_DURATION + 10, timeLeftRef.current + 5)); // Cap time
               break;
             case "magnet":
               updateActivePowerUps(prev => ({ ...prev, magnet: 5 }));
@@ -241,17 +245,23 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       }
     });
 
+    // --- Draw UI Text ---
+    // ALWAYS reset fillStyle before drawing text to prevent color bleeding from other elements.
     ctx.fillStyle = "hsl(var(--accent))";
     ctx.font = "bold 30px 'Bangers', cursive";
+    ctx.textAlign = "left";
     ctx.fillText(`Skor: ${scoreRef.current}`, 20, 40);
+    
     ctx.textAlign = "right";
     ctx.fillText(`Waktu: ${timeLeftRef.current}`, canvas.width - 20, 40);
-    ctx.textAlign = "left";
-
+    
+    // Draw Power-up status
     let powerUpYOffset = 80;
     ctx.font = "bold 18px 'Anton', sans-serif";
+    ctx.textAlign = "left";
+
     if ((activePowerUpsRef.current.magnet ?? 0) > 0) {
-        ctx.fillStyle = "rgba(0, 150, 255, 0.8)";
+        ctx.fillStyle = "rgba(0, 150, 255, 0.9)";
         ctx.fillText(`Magnet: ${activePowerUpsRef.current.magnet}s`, 20, powerUpYOffset);
         powerUpYOffset += 25;
     }
@@ -285,7 +295,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      playerRef.current.x = e.clientX - rect.left - playerRef.current.width / 2;
+      let newX = e.clientX - rect.left - playerRef.current.width / 2;
+      playerRef.current.x = Math.max(0, Math.min(newX, CANVAS_WIDTH - playerRef.current.width));
     };
     
     const handleTouchMove = (e: TouchEvent) => {
@@ -293,7 +304,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      playerRef.current.x = e.touches[0].clientX - rect.left - playerRef.current.width / 2;
+      let newX = e.touches[0].clientX - rect.left - playerRef.current.width / 2;
+      playerRef.current.x = Math.max(0, Math.min(newX, CANVAS_WIDTH - playerRef.current.width));
     };
 
     const currentCanvas = canvasRef.current;
@@ -308,7 +320,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   }, [gameLoop, imagesLoaded, updateScore, updateTimeLeft, updateActivePowerUps]);
 
   return (
-    <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden">
+    <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden cursor-none">
         <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="w-full h-full" />
     </div>
   );

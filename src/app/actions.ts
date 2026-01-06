@@ -5,10 +5,12 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
+// The Zod schema is now more lenient for playerName, allowing it to be an empty string
+// if the user hasn't set one yet.
 const submitSchema = z.object({
   score: z.number().min(0),
   userId: z.string().min(1),
-  playerName: z.string().min(1, "Nama pemain tidak boleh kosong"),
+  playerName: z.string(), // Allows empty string
   feedback: z.string().optional(),
 });
 
@@ -21,7 +23,7 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
-    // Menampilkan detail error validasi untuk debugging
+    // This console.error is helpful for debugging if validation fails.
     console.error("Validation failed:", parsed.error.flatten().fieldErrors);
     return { success: false, message: "Data yang dikirim tidak valid." };
   }
@@ -29,19 +31,20 @@ export async function submitScoreAndFeedback(formData: {
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    // Selalu tambahkan skor
+    // Always add the score, regardless of feedback.
     addScoreToLocalStorage(userId, playerName, score);
     
-    // Tambahkan umpan balik hanya jika ada
+    // Add feedback only if it exists (i.e., a bun was selected).
     if (feedback) {
       addFeedbackToLocalStorage(userId, playerName, feedback);
     }
     
+    // Revalidate paths to ensure admin and leaderboard pages show new data.
     revalidatePath("/");
     revalidatePath("/leaderboard");
     revalidatePath("/admin");
 
-    // Milestone untuk kode diskon
+    // Milestone for a discount code.
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
       return { success: true, message: `Skor terkirim!`, discountCode };
@@ -50,6 +53,6 @@ export async function submitScoreAndFeedback(formData: {
     return { success: true, message: "Skor berhasil dikirim!" };
   } catch (error) {
     console.error("Error submitting score:", error);
-    return { success: false, message: "Gagal menyimpan skor ke local storage." };
+    return { success: false, message: "Gagal menyimpan data ke local storage." };
   }
 }

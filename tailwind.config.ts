@@ -10,7 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['sans-serif'],
+        body: ['"Comic Neue"', 'cursive'],
         headline: ['Bangers', 'cursive'],
         code: ['monospace'],
       },

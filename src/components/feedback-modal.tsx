@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useState, useTransition, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { useGameTimer } from "@/hooks/use-game-timer";
 import { submitScoreAndFeedback } from "@/app/actions";
 import {
   Dialog,
@@ -17,12 +16,9 @@ import {
 } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
-import { Progress } from "./ui/progress";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import placeholderImages from "@/lib/placeholder-images.json";
-
-const FEEDBACK_TIMEOUT = 15; // 15 detik
 
 export function FeedbackModal({
   score,
@@ -44,11 +40,10 @@ export function FeedbackModal({
   ];
 
   const handleSubmit = useCallback(() => {
-    if (isPending) return;
-    if (!user) {
+    if (isPending || !user) {
       toast({
         title: "Error",
-        description: "Anda harus masuk untuk mengirimkan skor.",
+        description: "Tidak dapat mengirim, pengguna belum siap.",
         variant: "destructive",
       });
       return;
@@ -70,7 +65,7 @@ export function FeedbackModal({
         });
       } else {
         toast({
-          title: "Error",
+          title: "Gagal Mengirim Skor",
           description: result.message,
           variant: "destructive",
         });
@@ -81,20 +76,17 @@ export function FeedbackModal({
   
   const handleDialogClose = useCallback(() => {
     if (!isPending) {
-      // Always submit, even if no bun is selected
-      handleSubmit();
+        onSubmitted();
     }
-  }, [isPending, handleSubmit]);
-
-  const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleDialogClose);
+  }, [isPending, onSubmitted]);
 
   return (
     <Dialog open={true} onOpenChange={(open) => !open && handleDialogClose()}>
       <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-headline text-3xl">Kirim Skor Anda!</DialogTitle>
+          <DialogTitle className="font-headline text-3xl">Kirim Skor & Beri Umpan Balik</DialogTitle>
           <DialogDescription>
-            Bantu kami berinovasi! Pilih rasa favorit (opsional) untuk mengirim skor. Jendela ini akan tertutup dalam {timeLeft} detik.
+            Bantu kami berinovasi! Pilih rasa favorit (opsional) untuk mengirim skor Anda.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -126,16 +118,12 @@ export function FeedbackModal({
             );
           })}
         </div>
-
-        <div className="space-y-2">
-            <p className="text-sm text-center text-muted-foreground">Sisa waktu: {timeLeft}d</p>
-            <Progress value={(timeLeft / FEEDBACK_TIMEOUT) * 100} />
-        </div>
         
         <DialogFooter>
           <Button
             onClick={handleSubmit}
             disabled={isPending}
+            className="w-full"
           >
             {isPending ? (
               <>
@@ -143,7 +131,7 @@ export function FeedbackModal({
                 Mengirim...
               </>
             ) : (
-              "Kirim Skor Sekarang"
+              selectedBun ? `Kirim Skor dengan Rasa ${selectedBun.split(' ')[1]}` : "Kirim Skor Saja"
             )}
           </Button>
         </DialogFooter>

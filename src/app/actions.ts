@@ -21,15 +21,18 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
-    return { success: false, message: "Data tidak valid." };
+    // Menampilkan detail error validasi untuk debugging
+    console.error("Validation failed:", parsed.error.flatten().fieldErrors);
+    return { success: false, message: "Data yang dikirim tidak valid." };
   }
 
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    // Both functions now interact with localStorage
+    // Selalu tambahkan skor
     addScoreToLocalStorage(userId, playerName, score);
     
+    // Tambahkan umpan balik hanya jika ada
     if (feedback) {
       addFeedbackToLocalStorage(userId, playerName, feedback);
     }
@@ -38,7 +41,7 @@ export async function submitScoreAndFeedback(formData: {
     revalidatePath("/leaderboard");
     revalidatePath("/admin");
 
-    // Milestone for discount code
+    // Milestone untuk kode diskon
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
       return { success: true, message: `Skor terkirim!`, discountCode };
@@ -47,6 +50,6 @@ export async function submitScoreAndFeedback(formData: {
     return { success: true, message: "Skor berhasil dikirim!" };
   } catch (error) {
     console.error("Error submitting score:", error);
-    return { success: false, message: "Gagal mengirimkan skor." };
+    return { success: false, message: "Gagal menyimpan skor ke local storage." };
   }
 }

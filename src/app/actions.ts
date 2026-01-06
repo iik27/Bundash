@@ -3,18 +3,20 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addScoreToLeaderboard } from "@/lib/firebase/firestore";
+import { addScoreToLeaderboard, addFeedback } from "@/lib/firebase/firestore";
 
 const submitSchema = z.object({
   score: z.number().min(0),
   userId: z.string().min(1),
   playerName: z.string().min(1, "Nama pemain tidak boleh kosong"),
+  feedback: z.string().optional(),
 });
 
 export async function submitScoreAndFeedback(formData: {
   score: number;
   userId: string;
   playerName: string;
+  feedback?: string;
 }) {
   const parsed = submitSchema.safeParse(formData);
 
@@ -22,13 +24,18 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Data tidak valid." };
   }
 
-  const { score, userId, playerName } = parsed.data;
+  const { score, userId, playerName, feedback } = parsed.data;
   
   try {
     await addScoreToLeaderboard(userId, playerName, score);
     
+    if (feedback) {
+      await addFeedback(userId, playerName, feedback);
+    }
+    
     revalidatePath("/");
     revalidatePath("/leaderboard");
+    revalidatePath("/admin");
 
     // Milestone for discount code
     if (score > 1000) {

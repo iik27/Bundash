@@ -9,10 +9,20 @@ export interface Score {
   createdAt: any;
 }
 
+export interface Feedback {
+  id: string;
+  userId: string;
+  playerName?: string;
+  flavor: string;
+  createdAt: any;
+}
+
 const isBrowser = typeof window !== 'undefined';
 const LEADERBOARD_KEY = 'bakerOldLeaderboard';
+const FEEDBACK_KEY = 'bakerOldFeedback';
 
-// Function to get scores from localStorage
+// --- Skor ---
+
 const getScoresFromStorage = (): Score[] => {
   if (!isBrowser) return [];
   try {
@@ -24,7 +34,6 @@ const getScoresFromStorage = (): Score[] => {
   }
 };
 
-// Function to save scores to localStorage
 const saveScoresToStorage = (scores: Score[]) => {
   if (!isBrowser) return;
   try {
@@ -34,35 +43,26 @@ const saveScoresToStorage = (scores: Score[]) => {
   }
 };
 
-// Local in-memory store for scores, initialized from localStorage
 let mockScores: Score[] = getScoresFromStorage();
-let nextId = mockScores.length > 0 ? Math.max(...mockScores.map(s => parseInt(s.id, 10))) + 1 : 1;
+let scoreListeners: ((scores: Score[]) => void)[] = [];
 
-// Array to hold listener callbacks
-let listeners: ((scores: Score[]) => void)[] = [];
-
-// Function to notify all listeners about score changes
-const notifyListeners = () => {
+const notifyScoreListeners = () => {
   const sortedScores = [...mockScores].sort((a, b) => b.score - a.score);
-  listeners.forEach(callback => callback(sortedScores));
+  scoreListeners.forEach(callback => callback(sortedScores));
 };
 
-const addMockScore = (userId: string, playerName: string, score: number) => {
+export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
   const existingScoreIndex = mockScores.findIndex(s => s.userId === userId);
 
   if (existingScoreIndex !== -1) {
-    // If the user exists, check if the new score is higher
     if (mockScores[existingScoreIndex].score < score) {
-      // Update the score if the new one is higher
       mockScores[existingScoreIndex].score = score;
       mockScores[existingScoreIndex].playerName = playerName;
       mockScores[existingScoreIndex].createdAt = new Date().toISOString();
     }
-    // If the new score is not higher, do nothing
   } else {
-    // If the user doesn't exist, add a new score entry
     const newScore: Score = {
-      id: (nextId++).toString(),
+      id: (mockScores.length + 1).toString(),
       userId,
       playerName,
       score,
@@ -71,30 +71,60 @@ const addMockScore = (userId: string, playerName: string, score: number) => {
     mockScores.push(newScore);
   }
 
-  // Save the updated scores to localStorage
   saveScoresToStorage(mockScores);
-  // Notify listeners of the change
-  notifyListeners();
+  notifyScoreListeners();
 };
 
-const getMockScores = (callback: (scores: Score[]) => void) => {
-  listeners.push(callback);
+export const getLeaderboard = (callback: (scores: Score[]) => void) => {
+  scoreListeners.push(callback);
   
-  // Immediately call back with the current, sorted scores
   const sortedScores = [...mockScores].sort((a, b) => b.score - a.score);
   callback(sortedScores);
 
   return () => {
-    listeners = listeners.filter(l => l !== callback);
+    scoreListeners = scoreListeners.filter(l => l !== callback);
   };
 };
 
+// --- Umpan Balik ---
 
-export const addScoreToLeaderboard = async (userId: string, playerName: string, score: number) => {
-  // Simulate async operation if needed
-  addMockScore(userId, playerName, score);
+const getFeedbackFromStorage = (): Feedback[] => {
+  if (!isBrowser) return [];
+  try {
+    const feedbackJSON = localStorage.getItem(FEEDBACK_KEY);
+    return feedbackJSON ? JSON.parse(feedbackJSON) : [];
+  } catch (error) {
+    console.error("Could not parse feedback from localStorage", error);
+    return [];
+  }
 };
 
-export const getLeaderboard = (callback: (scores: Score[]) => void) => {
-    return getMockScores(callback);
+const saveFeedbackToStorage = (feedback: Feedback[]) => {
+  if (!isBrowser) return;
+  try {
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(feedback));
+  } catch (error) {
+    console.error("Could not save feedback to localStorage", error);
+  }
+};
+
+export const addFeedback = async (userId: string, playerName: string, flavor: string) => {
+  const allFeedback = getFeedbackFromStorage();
+  const newFeedback: Feedback = {
+    id: (allFeedback.length + 1).toString(),
+    userId,
+    playerName,
+    flavor,
+    createdAt: new Date().toISOString(),
+  };
+  allFeedback.push(newFeedback);
+  saveFeedbackToStorage(allFeedback);
+};
+
+export const getAllScores = (): Score[] => {
+  return getScoresFromStorage().sort((a, b) => b.score - a.score);
+};
+
+export const getAllFeedback = (): Feedback[] => {
+  return getFeedbackFromStorage().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };

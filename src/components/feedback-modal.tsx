@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition, useEffect, useCallback } from "react";
+import { useState, useTransition, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useGameTimer } from "@/hooks/use-game-timer";
@@ -54,12 +54,12 @@ export function FeedbackModal({
       return;
     }
     
-    // Allow submission even without bun selection, per new logic
     startTransition(async () => {
       const result = await submitScoreAndFeedback({
         score,
         userId: user.uid,
         playerName: playerName,
+        feedback: selectedBun || undefined,
       });
 
       if (result.success) {
@@ -77,19 +77,14 @@ export function FeedbackModal({
       }
       onSubmitted();
     });
-  }, [isPending, user, score, playerName, onSubmitted, toast]);
+  }, [isPending, user, score, playerName, selectedBun, onSubmitted, toast]);
   
   const handleDialogClose = useCallback(() => {
     if (!isPending) {
-        // If a selection has been made, submit it before closing.
-        if (selectedBun) {
-            handleSubmit();
-        } else {
-            // Otherwise, just close the modal.
-            onSubmitted();
-        }
+      // Always submit, even if no bun is selected
+      handleSubmit();
     }
-  }, [isPending, selectedBun, handleSubmit, onSubmitted]);
+  }, [isPending, handleSubmit]);
 
   const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleDialogClose);
 
@@ -99,7 +94,7 @@ export function FeedbackModal({
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Kirim Skor Anda!</DialogTitle>
           <DialogDescription>
-            Bantu kami berinovasi! Pilih rasa favorit baru Anda untuk mengirim skor. Jendela ini akan tertutup dalam {timeLeft} detik.
+            Bantu kami berinovasi! Pilih rasa favorit (opsional) untuk mengirim skor. Jendela ini akan tertutup dalam {timeLeft} detik.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
@@ -140,7 +135,7 @@ export function FeedbackModal({
         <DialogFooter>
           <Button
             onClick={handleSubmit}
-            disabled={isPending || !selectedBun}
+            disabled={isPending}
           >
             {isPending ? (
               <>

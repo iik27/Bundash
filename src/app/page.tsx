@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import GameCanvas from "@/components/game/game-canvas";
 import Header from "@/components/header";
 import StartScreen from "@/components/start-screen";
@@ -9,6 +10,8 @@ import GameOverScreen from "@/components/game-over-screen";
 import { PlayerNameModal } from "@/components/player-name-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Shield } from "lucide-react";
 
 type GameState = "idle" | "naming" | "playing" | "gameover";
 const PLAYER_NAME_KEY = "bakerOldPlayerName";
@@ -88,6 +91,13 @@ export default function Home() {
           />
         )}
       </main>
+      <div className="fixed bottom-4 right-4">
+        <Link href="/admin" passHref>
+          <Button variant="ghost" size="icon" aria-label="Admin Page">
+            <Shield className="w-6 h-6 text-muted-foreground hover:text-primary" />
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }

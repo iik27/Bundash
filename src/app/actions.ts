@@ -7,16 +7,12 @@ import { addScoreToLeaderboard } from "@/lib/firebase/firestore";
 
 const submitSchema = z.object({
   score: z.number().min(0),
-  feedback: z.string(),
-  timeRemaining: z.number().min(0),
   userId: z.string().min(1),
   playerName: z.string().min(1, "Nama pemain tidak boleh kosong"),
 });
 
 export async function submitScoreAndFeedback(formData: {
   score: number;
-  feedback: string;
-  timeRemaining: number;
   userId: string;
   playerName: string;
 }) {
@@ -26,10 +22,9 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Data tidak valid." };
   }
 
-  const { score, feedback, userId, playerName } = parsed.data;
+  const { score, userId, playerName } = parsed.data;
   
   try {
-    // Skor sekarang selalu dikirim, umpan balik bersifat opsional.
     await addScoreToLeaderboard(userId, playerName, score);
     
     revalidatePath("/");

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -52,14 +53,10 @@ export function FeedbackModal({
       });
       return;
     }
-    
-    const feedback = selectedBun || "Tidak ada pilihan";
 
     startTransition(async () => {
       const result = await submitScoreAndFeedback({
         score,
-        feedback: feedback,
-        timeRemaining: isTimeout ? 0 : timeLeft,
         userId: user.uid,
         playerName: playerName,
       });
@@ -85,7 +82,6 @@ export function FeedbackModal({
 
   const handleTimeout = () => {
     setTimedOut(true);
-    // Submit regardless of selection on timeout
     handleSubmit(true);
   };
   

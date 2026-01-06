@@ -43,44 +43,49 @@ let listeners: ((scores: Score[]) => void)[] = [];
 
 // Function to notify all listeners about score changes
 const notifyListeners = () => {
-  listeners.forEach(callback => callback(mockScores));
+  const sortedScores = [...mockScores].sort((a, b) => b.score - a.score);
+  listeners.forEach(callback => callback(sortedScores));
 };
 
 const addMockScore = (userId: string, playerName: string, score: number) => {
   const existingScoreIndex = mockScores.findIndex(s => s.userId === userId);
 
   if (existingScoreIndex !== -1) {
-    if (mockScores[existingScoreIndex].score >= score) {
-      return; // Do nothing if the new score is not higher
+    // If the user exists, check if the new score is higher
+    if (mockScores[existingScoreIndex].score < score) {
+      // Update the score if the new one is higher
+      mockScores[existingScoreİndex].score = score;
+      mockScores[existingScoreIndex].playerName = playerName; // Also update player name
+      mockScores[existingScoreIndex].createdAt = new Date().toISOString();
+    } else {
+      // If the new score is not higher, do nothing
+      return;
     }
-    // If score is higher, remove the old one. The new one will be added.
-    mockScores.splice(existingScoreIndex, 1);
+  } else {
+    // If the user doesn't exist, add a new score entry
+    const newScore: Score = {
+      id: (nextId++).toString(),
+      userId,
+      playerName,
+      score,
+      createdAt: new Date().toISOString(),
+    };
+    mockScores.push(newScore);
   }
 
-  const newScore: Score = {
-    id: (nextId++).toString(),
-    userId,
-    playerName,
-    score,
-    createdAt: new Date().toISOString(),
-  };
-  mockScores.push(newScore);
-
-  // Re-sort the leaderboard
-  mockScores.sort((a, b) => b.score - a.score);
-
+  // Save the updated scores to localStorage
   saveScoresToStorage(mockScores);
-  notifyListeners(); // Notify listeners of the change
+  // Notify listeners of the change
+  notifyListeners();
 };
 
 const getMockScores = (callback: (scores: Score[]) => void) => {
-  // Add the new callback to the listeners array
   listeners.push(callback);
   
-  // Immediately call back with the current scores
-  callback(mockScores);
+  // Immediately call back with the current, sorted scores
+  const sortedScores = [...mockScores].sort((a, b) => b.score - a.score);
+  callback(sortedScores);
 
-  // Return an unsubscribe function
   return () => {
     listeners = listeners.filter(l => l !== callback);
   };

@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useGameTimer } from "@/hooks/use-game-timer";
@@ -43,7 +43,8 @@ export function FeedbackModal({
     { id: "chocolate-bun", name: "Roti Coklat" },
   ];
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback(() => {
+    if (isPending) return;
     if (!user) {
       toast({
         title: "Error",
@@ -52,16 +53,8 @@ export function FeedbackModal({
       });
       return;
     }
-
-    if (!selectedBun) {
-        toast({
-            title: "Pilih Rasa",
-            description: "Silakan pilih rasa roti favorit Anda untuk membantu kami!",
-            variant: "destructive",
-        });
-        return;
-    }
-
+    
+    // Allow submission even without bun selection, per new logic
     startTransition(async () => {
       const result = await submitScoreAndFeedback({
         score,
@@ -84,13 +77,19 @@ export function FeedbackModal({
       }
       onSubmitted();
     });
-  };
+  }, [isPending, user, score, playerName, onSubmitted, toast]);
   
-  const handleDialogClose = () => {
+  const handleDialogClose = useCallback(() => {
     if (!isPending) {
-      onSubmitted();
+        // If a selection has been made, submit it before closing.
+        if (selectedBun) {
+            handleSubmit();
+        } else {
+            // Otherwise, just close the modal.
+            onSubmitted();
+        }
     }
-  }
+  }, [isPending, selectedBun, handleSubmit, onSubmitted]);
 
   const { timeLeft } = useGameTimer(FEEDBACK_TIMEOUT, handleDialogClose);
 

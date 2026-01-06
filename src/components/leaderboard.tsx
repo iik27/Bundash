@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getLeaderboard, type Score } from "@/lib/firebase/firestore";
+import { getLeaderboardFromLocalStorage, type Score } from "@/lib/local-storage";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { Award, MoreHorizontal } from "lucide-react";
@@ -15,13 +15,20 @@ export default function Leaderboard() {
   const { user } = useAuth();
 
   useEffect(() => {
-    const unsubscribe = getLeaderboard((newScores) => {
-      setScores(newScores);
-      setLoading(false);
-    });
+    // Data is fetched once from localStorage
+    const newScores = getLeaderboardFromLocalStorage();
+    setScores(newScores);
+    setLoading(false);
 
+    // Optional: Listen to storage events to update leaderboard across tabs
+    const handleStorageChange = () => {
+      const updatedScores = getLeaderboardFromLocalStorage();
+      setScores(updatedScores);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
     return () => {
-      if(unsubscribe) unsubscribe();
+      window.removeEventListener('storage', handleStorageChange);
     };
   }, []);
 

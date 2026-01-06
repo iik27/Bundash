@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { addScoreToLeaderboard, addFeedback } from "@/lib/firebase/firestore";
+import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
 const submitSchema = z.object({
   score: z.number().min(0),
@@ -27,10 +27,11 @@ export async function submitScoreAndFeedback(formData: {
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    await addScoreToLeaderboard(userId, playerName, score);
+    // Both functions now interact with localStorage
+    addScoreToLocalStorage(userId, playerName, score);
     
     if (feedback) {
-      await addFeedback(userId, playerName, feedback);
+      addFeedbackToLocalStorage(userId, playerName, feedback);
     }
     
     revalidatePath("/");

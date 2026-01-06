@@ -10,7 +10,7 @@ const submitSchema = z.object({
   score: z.number().min(0),
   userId: z.string().min(1),
   playerName: z.string(), // Mengizinkan string kosong
-  feedback: z.string().optional(), // Umpan balik sekarang opsional
+  feedback: z.string().optional(), // Umpan balik sekarang opsional dan berupa string
 });
 
 export async function submitScoreAndFeedback(formData: {

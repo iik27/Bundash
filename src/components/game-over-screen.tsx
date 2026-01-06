@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -15,16 +16,16 @@ export default function GameOverScreen({
   playerName: string; 
   onRestart: () => void;
 }) {
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [scoreHasBeenSubmitted, setScoreHasBeenSubmitted] = useState(false);
 
-  const handleScoreSubmitted = () => {
-    setScoreSubmitted(true);
-    setShowFeedback(false);
+  const handleScoreSubmission = () => {
+    setScoreHasBeenSubmitted(true);
+    setShowFeedbackModal(false); // Tutup modal setelah pengiriman berhasil
   };
 
-  const handleShowFeedback = () => {
-    setShowFeedback(true);
+  const openFeedbackModal = () => {
+    setShowFeedbackModal(true);
   };
 
   return (
@@ -36,7 +37,7 @@ export default function GameOverScreen({
           <p className="text-6xl font-bold text-primary">{score}</p>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
-          {scoreSubmitted ? (
+          {scoreHasBeenSubmitted ? (
               <div className="flex flex-col items-center gap-4">
                 <p className="text-lg text-green-700 dark:text-green-400">Skor Anda telah dikirim!</p>
                 <Link href="/leaderboard" passHref>
@@ -46,13 +47,19 @@ export default function GameOverScreen({
               </div>
           ) : (
             <div className="flex flex-col items-center gap-4 w-full">
-                <Button onClick={handleShowFeedback} size="lg" className="w-full">Kirim Skor & Beri Umpan Balik</Button>
+                <Button onClick={openFeedbackModal} size="lg" className="w-full">Kirim Skor & Beri Umpan Balik</Button>
                 <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
             </div>
           )}
         </CardContent>
       </Card>
-      {showFeedback && playerName && <FeedbackModal score={score} playerName={playerName} onSubmitted={handleScoreSubmitted} />}
+      {showFeedbackModal && (
+        <FeedbackModal 
+          score={score} 
+          playerName={playerName} 
+          onSubmitted={handleScoreSubmission} 
+        />
+      )}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function FeedbackModal({
     { id: "chocolate-bun", name: "Roti Coklat" },
   ];
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (isPending || !user) {
       toast({
         title: "Error",
@@ -58,11 +58,14 @@ export function FeedbackModal({
       });
 
       if (result.success) {
-        const successMessage = `Skor untuk ${playerName} berhasil dikirim!`;
+        const successMessage = result.discountCode 
+          ? `Anda mendapatkan diskon! Kode: ${result.discountCode}`
+          : `Skor untuk ${playerName} berhasil dikirim!`;
         toast({
           title: "Sukses!",
-          description: result.discountCode ? `${successMessage} Anda mendapatkan diskon! Kode: ${result.discountCode}` : successMessage,
+          description: successMessage,
         });
+        onSubmitted(); // Tutup modal dan perbarui UI setelah sukses
       } else {
         toast({
           title: "Gagal Mengirim Skor",
@@ -70,19 +73,23 @@ export function FeedbackModal({
           variant: "destructive",
         });
       }
-      onSubmitted();
     });
   }, [isPending, user, score, playerName, selectedBun, onSubmitted, toast]);
   
-  const handleDialogClose = useCallback(() => {
-    if (!isPending) {
+  // Fungsi ini dipanggil saat dialog mencoba menutup (misalnya, klik di luar atau tombol Esc)
+  const handleOpenChange = (open: boolean) => {
+    // Hanya izinkan penutupan jika tidak sedang dalam proses pengiriman.
+    if (!open && !isPending) {
         onSubmitted();
     }
-  }, [isPending, onSubmitted]);
+  };
 
   return (
-    <Dialog open={true} onOpenChange={(open) => !open && handleDialogClose()}>
-      <DialogContent className="sm:max-w-[425px] md:max-w-2xl">
+    <Dialog open={true} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[425px] md:max-w-2xl" onInteractOutside={(e) => {
+          // Mencegah penutupan dialog saat mengklik di luar, kecuali sedang tidak mengirim.
+          if(isPending) e.preventDefault();
+      }}>
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Kirim Skor & Beri Umpan Balik</DialogTitle>
           <DialogDescription>

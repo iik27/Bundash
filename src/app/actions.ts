@@ -5,13 +5,12 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
-// The Zod schema is now more lenient for playerName, allowing it to be an empty string
-// if the user hasn't set one yet.
+// Skema disederhanakan dan dibuat lebih longgar untuk mengakomodasi alur yang lebih andal.
 const submitSchema = z.object({
   score: z.number().min(0),
   userId: z.string().min(1),
-  playerName: z.string(), // Allows empty string
-  feedback: z.string().optional(),
+  playerName: z.string(), // Mengizinkan string kosong
+  feedback: z.string().optional(), // Umpan balik sekarang opsional
 });
 
 export async function submitScoreAndFeedback(formData: {
@@ -23,7 +22,6 @@ export async function submitScoreAndFeedback(formData: {
   const parsed = submitSchema.safeParse(formData);
 
   if (!parsed.success) {
-    // This console.error is helpful for debugging if validation fails.
     console.error("Validation failed:", parsed.error.flatten().fieldErrors);
     return { success: false, message: "Data yang dikirim tidak valid." };
   }
@@ -31,20 +29,20 @@ export async function submitScoreAndFeedback(formData: {
   const { score, userId, playerName, feedback } = parsed.data;
   
   try {
-    // Always add/update the score.
+    // Selalu tambahkan/perbarui skor.
     addScoreToLocalStorage(userId, playerName, score);
     
-    // Add feedback only if it exists (i.e., a bun was selected).
+    // Tambahkan umpan balik hanya jika ada (pemain memilih rasa roti).
     if (feedback) {
       addFeedbackToLocalStorage(userId, playerName, feedback);
     }
     
-    // Revalidate paths to ensure admin and leaderboard pages show new data.
+    // Revalidasi path untuk memastikan halaman admin dan papan peringkat menampilkan data baru.
     revalidatePath("/");
     revalidatePath("/leaderboard");
     revalidatePath("/admin");
 
-    // Milestone for a discount code.
+    // Milestone untuk kode diskon.
     if (score > 1000) {
       const discountCode = `BUNMASTER-${userId.substring(0, 4)}-${score}`;
       return { success: true, message: `Skor terkirim!`, discountCode };
@@ -52,7 +50,7 @@ export async function submitScoreAndFeedback(formData: {
 
     return { success: true, message: "Skor berhasil dikirim!" };
   } catch (error) {
-    console.error("Error submitting score:", error);
+    console.error("Error submitting data to localStorage:", error);
     return { success: false, message: "Gagal menyimpan data ke local storage." };
   }
 }

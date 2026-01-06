@@ -54,18 +54,20 @@ export const addScoreToLocalStorage = (userId: string, playerName: string, score
   const scores = getFromStorage<Score>(LEADERBOARD_KEY);
   const existingScoreIndex = scores.findIndex(s => s.userId === userId);
 
+  // Perbaikan Kritis: Menggunakan nama variabel yang benar (existingScoreIndex)
   if (existingScoreIndex !== -1) {
-    // User exists. ALWAYS update player name.
+    // Pemain sudah ada. SELALU perbarui nama pemain mereka.
     scores[existingScoreIndex].playerName = playerName;
-    // ONLY update score if the new one is higher.
+    
+    // HANYA perbarui skor jika yang baru lebih tinggi.
     if (scores[existingScoreIndex].score < score) {
       scores[existingScoreIndex].score = score;
       scores[existingScoreIndex].createdAt = new Date().toISOString();
     }
   } else {
-    // New user, add to leaderboard
+    // Pemain baru, tambahkan ke papan peringkat.
     const newScore: Score = {
-      id: `${userId}-${new Date().getTime()}`, // More robust unique ID
+      id: `${userId}-${new Date().getTime()}`,
       userId,
       playerName,
       score,

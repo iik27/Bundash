@@ -20,26 +20,33 @@ export interface Feedback {
   createdAt: string; // ISO string format
 }
 
+// --- NEW LOGIC: Object-based storage for scores ---
+// We use a single key to store an object where each key is a userId.
+// This is more efficient for lookups and updates than a large array.
+
+type ScoreDatabase = {
+  [userId: string]: Score;
+};
+
 const isBrowser = typeof window !== 'undefined';
-const LEADERBOARD_KEY = 'bakerOldLeaderboard';
+const LEADERBOARD_KEY = 'bakerOldScoresDB'; // Changed from 'bakerOldLeaderboard'
 const FEEDBACK_KEY = 'bakerOldFeedback';
 
-// --- Generic Storage Functions ---
+// --- Generic Storage Functions (adapted for object/array) ---
 
-const getFromStorage = <T>(key: string): T[] => {
-  if (!isBrowser) return [];
+const getFromStorage = <T>(key: string, defaultValue: T): T => {
+  if (!isBrowser) return defaultValue;
   try {
     const json = localStorage.getItem(key);
-    return json ? JSON.parse(json) : [];
+    return json ? JSON.parse(json) : defaultValue;
   } catch (error) {
     console.error(`Could not parse ${key} from localStorage`, error);
-    // If parsing fails, clear the corrupted key to prevent future errors
     localStorage.removeItem(key);
-    return [];
+    return defaultValue;
   }
 };
 
-const saveToStorage = <T>(key: string, data: T[]) => {
+const saveToStorage = <T>(key: string, data: T) => {
   if (!isBrowser) return;
   try {
     localStorage.setItem(key, JSON.stringify(data));
@@ -48,43 +55,47 @@ const saveToStorage = <T>(key: string, data: T[]) => {
   }
 };
 
-// --- Score Functions ---
+// --- Score Functions (New Logic) ---
 
 export const addScoreToLocalStorage = (userId: string, playerName: string, score: number) => {
-  const scores = getFromStorage<Score>(LEADERBOARD_KEY);
-  const existingScoreIndex = scores.findIndex(s => s.userId === userId);
+  const scoresDB = getFromStorage<ScoreDatabase>(LEADERBOARD_KEY, {});
+  const existingScore = scoresDB[userId];
 
-  if (existingScoreIndex !== -1) {
+  if (existingScore) {
     // Player exists.
-    // ONLY update player name if the new name is not an empty string.
+    // Update player name only if the new name is not an empty string.
     if (playerName) {
-      scores[existingScoreIndex].playerName = playerName;
+      existingScore.playerName = playerName;
     }
     
     // ONLY update score if the new score is higher.
-    if (scores[existingScoreIndex].score < score) {
-      scores[existingScoreIndex].score = score;
-      scores[existingScoreIndex].createdAt = new Date().toISOString();
+    if (score > existingScore.score) {
+      existingScore.score = score;
+      existingScore.createdAt = new Date().toISOString();
     }
+    scoresDB[userId] = existingScore;
   } else {
-    // New player, add to leaderboard.
+    // New player, add to the database object.
     const newScore: Score = {
-      id: `${userId}-${new Date().getTime()}`,
+      id: `${userId}-${new Date().getTime()}`, // The ID is still useful if we convert to an array
       userId,
-      playerName: playerName || `Pemain-${userId.substring(0,6)}`, // Default name for new players
+      playerName: playerName || `Pemain-${userId.substring(0,6)}`,
       score,
       createdAt: new Date().toISOString(),
     };
-    scores.push(newScore);
+    scoresDB[userId] = newScore;
   }
 
-  saveToStorage(LEADERBOARD_KEY, scores);
+  saveToStorage(LEADERBOARD_KEY, scoresDB);
 };
 
 export const getLeaderboardFromLocalStorage = (): Score[] => {
-  const scores = getFromStorage<Score>(LEADERBOARD_KEY);
+  const scoresDB = getFromStorage<ScoreDatabase>(LEADERBOARD_KEY, {});
+  // Convert the object of scores into an array
+  const scoresArray = Object.values(scoresDB);
+
   // Sort by score descending, then by date ascending for tie-breaking
-  return scores.sort((a, b) => {
+  return scoresArray.sort((a, b) => {
     if (b.score !== a.score) {
       return b.score - a.score;
     }
@@ -96,11 +107,10 @@ export const getAllScores = (): Score[] => {
     return getLeaderboardFromLocalStorage();
 };
 
-
-// --- Feedback Functions ---
+// --- Feedback Functions (Remains array-based, which is fine for this use case) ---
 
 export const addFeedbackToLocalStorage = (userId: string, playerName: string, flavor: string) => {
-  const allFeedback = getFromStorage<Feedback>(FEEDBACK_KEY);
+  const allFeedback = getFromStorage<Feedback[]>(FEEDBACK_KEY, []);
   const newFeedback: Feedback = {
     id: `${userId}-${new Date().getTime()}`,
     userId,
@@ -114,7 +124,7 @@ export const addFeedbackToLocalStorage = (userId: string, playerName: string, fl
 
 
 export const getAllFeedback = (): Feedback[] => {
-  const feedback = getFromStorage<Feedback>(FEEDBACK_KEY);
+  const feedback = getFromStorage<Feedback[]>(FEEDBACK_KEY, []);
   // Sort by most recent first
   return feedback.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };

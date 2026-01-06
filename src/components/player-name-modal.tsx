@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -15,18 +15,23 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
 export function PlayerNameModal({
+  initialName = "",
   onNameSubmit,
   onCancel,
 }: {
+  initialName?: string;
   onNameSubmit: (name: string) => void;
   onCancel: () => void;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
+
+  useEffect(() => {
+    setName(initialName);
+  }, [initialName]);
 
   const handleSubmit = () => {
-    if (name.trim()) {
-      onNameSubmit(name.trim());
-    }
+    // Submit bisa dilakukan walaupun nama kosong, akan ditangani di page.tsx
+    onNameSubmit(name);
   };
 
   return (
@@ -35,7 +40,7 @@ export function PlayerNameModal({
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Masukkan Nama Anda</DialogTitle>
           <DialogDescription>
-            Nama ini akan ditampilkan di papan peringkat. Anda hanya perlu memasukkannya sekali.
+            Nama ini akan ditampilkan di papan peringkat. Anda dapat mengubahnya setiap memulai permainan.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-2">
@@ -51,7 +56,7 @@ export function PlayerNameModal({
           />
         </div>
         <DialogFooter>
-          <Button onClick={handleSubmit} disabled={!name.trim()}>
+          <Button onClick={handleSubmit}>
             Simpan & Lanjutkan
           </Button>
         </DialogFooter>

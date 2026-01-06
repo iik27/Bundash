@@ -30,17 +30,16 @@ export default function Home() {
   }, []);
 
   const handlePlayRequest = () => {
-    if (playerName) {
-      setGameState("playing");
-      setScore(0);
-    } else {
-      setGameState("naming");
-    }
+    // Selalu tampilkan layar input nama, sesuai permintaan
+    setGameState("naming");
   };
 
   const handleNameSet = (name: string) => {
-    localStorage.setItem(PLAYER_NAME_KEY, name);
-    setPlayerName(name);
+    const newName = name.trim();
+    if (newName) {
+        localStorage.setItem(PLAYER_NAME_KEY, newName);
+        setPlayerName(newName);
+    }
     setGameState("playing");
     setScore(0);
   };
@@ -80,7 +79,11 @@ export default function Home() {
           </div>
         )}
         {gameState === "naming" && (
-          <PlayerNameModal onNameSubmit={handleNameSet} onCancel={handleNameCancel} />
+          <PlayerNameModal
+            initialName={playerName}
+            onNameSubmit={handleNameSet}
+            onCancel={handleNameCancel}
+          />
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (

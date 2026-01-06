@@ -252,6 +252,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     ctx.textAlign = "left";
     ctx.fillText(`Skor: ${scoreRef.current}`, 20, 40);
     
+    ctx.fillStyle = "hsl(var(--accent))";
     ctx.textAlign = "right";
     ctx.fillText(`Waktu: ${timeLeftRef.current}`, canvas.width - 20, 40);
     

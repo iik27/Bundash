@@ -5,9 +5,9 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { addScoreToLocalStorage, addFeedbackToLocalStorage } from "@/lib/local-storage";
 
-// Skema disederhanakan untuk memastikan keandalan.
-// Skor tidak lagi memiliki minimum untuk menangani skor negatif.
-// Nama pemain bisa kosong.
+// Skema disederhanakan secara maksimal untuk memastikan keandalan.
+// Skor tidak lagi memiliki batasan minimum.
+// Nama pemain boleh kosong.
 const submitSchema = z.object({
   score: z.number(),
   userId: z.string().min(1),
@@ -56,3 +56,4 @@ export async function submitScoreAndFeedback(formData: {
     return { success: false, message: "Gagal menyimpan data ke local storage." };
   }
 }
+

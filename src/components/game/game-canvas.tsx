@@ -188,25 +188,31 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     }
 
     itemsRef.current.forEach((item, index) => {
+        // Default falling speed
+        let fallSpeed = gameSpeedRef.current;
+
         if (isMagnetActive) {
             const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
             const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
             const distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance < 150) { 
+            if (distance < 150 && distance > 0) { // Check distance > 0 to avoid division by zero
                 const magnetStrength = 3;
+                
+                // Attraction or Repulsion logic
                 if (item.type === 'goodBun' || item.type === 'time' || item.type === 'multiplier' || item.type === 'magnet') {
-                    // Attract good items
-                    item.x -= (dx / distance) * magnetStrength;
-                    item.y -= (dy / distance) * magnetStrength;
-                } else if (item.type === 'burntBun') {
-                    // Repel bad items
+                    // Attract good items towards the player
                     item.x += (dx / distance) * magnetStrength;
                     item.y += (dy / distance) * magnetStrength;
+                } else if (item.type === 'burntBun') {
+                    // Repel bad items away from the player
+                    item.x -= (dx / distance) * magnetStrength;
+                    item.y -= (dy / distance) * magnetStrength;
                 }
             }
-        } 
-        item.y += gameSpeedRef.current;
+        }
+        
+        item.y += fallSpeed;
       
       const itemImage = imagesRef.current[item.type];
       if (itemImage) {
@@ -328,5 +334,3 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
-
-    

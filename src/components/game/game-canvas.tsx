@@ -94,7 +94,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     lastFrameTimeRef.current = timestamp;
     
     // --- Update Time and Check for Game Over ---
+    if (gameStartTimeRef.current === 0) { // Initialize game start time on the first frame
+        gameStartTimeRef.current = timestamp;
+    }
     timeLeftRef.current = GAME_DURATION_MS - (timestamp - gameStartTimeRef.current);
+
     if (timeLeftRef.current <= 0) {
         timeLeftRef.current = 0;
         if (!gameOverCalledRef.current) {
@@ -162,8 +166,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             const isGoodItem = item.type !== 'burntBun';
             const pullFactor = isGoodItem ? magnetStrength : -magnetStrength; // Attract or Repel
             
-            item.x += (dx / distance) * pullFactor;
-            item.y += (dy / distance) * pullFactor;
+            item.x -= (dx / distance) * pullFactor;
+            item.y -= (dy / distance) * pullFactor;
         }
       }
       
@@ -214,7 +218,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     ctx.fillText(`Waktu: ${Math.ceil(timeLeftRef.current / 1000)}`, canvas.width - 20, 40);
     
     let powerUpYOffset = 80;
-    ctx.font = "bold 18px 'Anton', sans-serif";
+    ctx.font = "bold 18px 'Comic Neue', cursive";
     ctx.textAlign = "left";
 
     if (activePowerUpsRef.current.magnet > timestamp) {
@@ -240,7 +244,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     itemsRef.current = [];
     scoreRef.current = 0;
     activePowerUpsRef.current = {};
-    gameStartTimeRef.current = performance.now();
+    gameStartTimeRef.current = 0; // Reset start time
     lastFrameTimeRef.current = 0;
     
     animationFrameId.current = requestAnimationFrame(gameLoop);

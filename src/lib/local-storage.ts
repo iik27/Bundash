@@ -68,7 +68,7 @@ export const upsertScore = (userId: string, playerName: string, score: number) =
     // Player exists.
     // Update player name only if the new name is not an empty string.
     if (playerName && playerName.trim()) {
-      existingScore.playerName = playerName;
+      existingScore.playerName = playerName.trim();
     }
     
     // ONLY update score if the new score is higher.

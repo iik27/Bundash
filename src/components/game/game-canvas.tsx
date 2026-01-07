@@ -166,6 +166,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
         if (distance < 150 && distance > 1) { 
             const magnetStrength = 3;
+            // Attract everything that IS NOT a burntBun, repel burntBuns.
             const isGoodItem = item.type !== 'burntBun';
             const pullFactor = isGoodItem ? magnetStrength : -magnetStrength;
             
@@ -196,13 +197,13 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               scoreRef.current = Math.max(0, scoreRef.current - 1);
               break;
             case "time":
-              gameStartTimeRef.current += 5000; // Effectively adds 5 seconds
+              gameStartTimeRef.current += 12000; // Effectively adds 12 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 5000; // End time for 5 seconds
+              activePowerUpsRef.current.magnet = timestamp + 8000; // End time for 8 seconds
               break;
             case "multiplier":
-              activePowerUpsRef.current.multiplier = timestamp + 8000; // End time for 8 seconds
+              activePowerUpsRef.current.multiplier = timestamp + 10000; // End time for 10 seconds
               break;
           }
           return false; // Remove item

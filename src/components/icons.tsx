@@ -19,6 +19,11 @@ export const MexicanBunIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+// Note: The game-specific icons below are no longer used by game-canvas.tsx.
+// They are kept here in case you want to see the original SVG code,
+// but they can be safely removed.
+// The game now loads images directly from the /public/images/game/ folder.
+
 export const BurntBunIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -97,7 +102,5 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
         <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fontSize="14" fontWeight="bold" fill="hsl(var(--primary))">2x</text>
     </svg>
   );
-
-    
 
     

@@ -2,15 +2,9 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
-import { BurntBunIcon, MexicanBunIcon, BasketIcon, ClockIcon, MagnetIcon, ScoreMultiplierIcon } from "../icons";
 
 interface GameCanvasProps {
   onGameOver: (score: number) => void;
-}
-
-const renderToString = (Component: React.FC<any>, props: any = {}) => {
-  const { renderToStaticMarkup } = require('react-dom/server');
-  return renderToStaticMarkup(<Component {...props} />);
 }
 
 // Game settings
@@ -46,26 +40,28 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
   // --- Image Loading ---
   const loadImages = useCallback(() => {
+    // Define the paths to your custom images in the `public` folder.
     const imagesToLoad = {
-      goodBun: renderToString(MexicanBunIcon, { width: 50, height: 50 }),
-      burntBun: renderToString(BurntBunIcon, { width: 50, height: 50 }),
-      basket: renderToString(BasketIcon, { width: BASKET_WIDTH, height: BASKET_HEIGHT }),
-      time: renderToString(ClockIcon, { width: 40, height: 40 }),
-      magnet: renderToString(MagnetIcon, { width: 40, height: 40 }),
-      multiplier: renderToString(ScoreMultiplierIcon, { width: 40, height: 40 }),
+      goodBun: '/images/game/mexican-bun.svg', // Example path
+      burntBun: '/images/game/burnt-bun.svg',  // Example path
+      basket: '/images/game/basket.svg',       // Example path
+      time: '/images/game/clock.svg',          // Example path
+      magnet: '/images/game/magnet.svg',         // Example path
+      multiplier: '/images/game/multiplier.svg', // Example path
     };
 
     const loadedImages: { [key: string]: HTMLImageElement } = {};
-    const promises = Object.entries(imagesToLoad).map(([key, svg]) => {
+    const promises = Object.entries(imagesToLoad).map(([key, src]) => {
       return new Promise<void>(resolve => {
         const img = new Image();
-        img.src = `data:image/svg+xml;base64,${btoa(svg)}`;
+        img.src = src;
         img.onload = () => {
           loadedImages[key] = img;
           resolve();
         };
         img.onerror = () => {
-            console.error(`Failed to load image: ${key}`);
+            console.error(`Failed to load image: ${key} from ${src}`);
+            // You might want to have a placeholder image here
             resolve(); // Resolve anyway to not block the game
         }
       });
@@ -85,13 +81,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const gameLoop = useCallback((timestamp: number) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!ctx || !canvas || gameOverCalledRef.current) return;
+    if (!ctx || !canvas || gameOverCalledRef.current || !imagesRef.current.basket) return;
 
     if (lastFrameTimeRef.current === 0) {
         lastFrameTimeRef.current = timestamp;
     }
-    const deltaTime = timestamp - lastFrameTimeRef.current;
-    lastFrameTimeRef.current = timestamp;
     
     // --- Update Time and Check for Game Over ---
     if (gameStartTimeRef.current === 0) { // Initialize game start time on the first frame
@@ -164,11 +158,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         if (distance < 150 && distance > 1) { 
             const magnetStrength = 3;
             const isGoodItem = item.type !== 'burntBun';
-            const pullFactor = isGoodItem ? magnetStrength : -magnetStrength; // Attract or Repel
+            const pullFactor = isGoodItem ? magnetStrength : -magnetStrength;
             
-            // Corrected logic: Add the pull/push vector to the item's position.
-            item.x += (dx / distance) * pullFactor;
-            item.y += (dy / distance) * pullFactor;
+            item.x += (dx / distance) * pullFactor * -1;
+            item.y += (dy / distance) * pullFactor * -1;
         }
       }
       
@@ -197,10 +190,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               gameStartTimeRef.current += 5000; // Effectively adds 5 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 8000; // End time
+              activePowerUpsRef.current.magnet = timestamp + 5000; // End time for 5 seconds
               break;
             case "multiplier":
-              activePowerUpsRef.current.multiplier = timestamp + 10000; // End time
+              activePowerUpsRef.current.multiplier = timestamp + 8000; // End time for 8 seconds
               break;
           }
           return false; // Remove item
@@ -293,5 +286,4 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
 export default GameCanvas;
 
-    
     

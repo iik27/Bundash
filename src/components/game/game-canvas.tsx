@@ -179,23 +179,21 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     
     // --- Update and Draw Items ---
     itemsRef.current = itemsRef.current.filter(item => {
-      let fallSpeed = gameSpeedRef.current;
-      
-      // Magnet logic
-      const isGoodItem = item.type !== 'burntBun';
-      if (isMagnetActive && isGoodItem) {
+      // --- Magnet logic ---
+      if (isMagnetActive) {
+        const pullFactor = item.type === 'burntBun' ? -3 : 3; // Negative factor for burnt buns (repel)
         const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
         const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
         const distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance < 150 && distance > 1) { 
-            const magnetStrength = 3;
-            item.x += (dx / distance) * magnetStrength;
-            item.y += (dy / distance) * magnetStrength;
+        if (distance < 150 && distance > 1) { // Apply force only within magnet radius
+          item.x += (dx / distance) * pullFactor;
+          item.y += (dy / distance) * pullFactor;
         }
       }
       
-      item.y += fallSpeed;
+      // --- Fall Speed ---
+      item.y += gameSpeedRef.current;
       
       const itemImage = imagesRef.current[item.type];
       if (itemImage) {

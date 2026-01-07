@@ -197,10 +197,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               gameStartTimeRef.current += 5000; // Effectively adds 5 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 5000; // End time
+              activePowerUpsRef.current.magnet = timestamp + 8000; // End time
               break;
             case "multiplier":
-              activePowerUpsRef.current.multiplier = timestamp + 8000; // End time
+              activePowerUpsRef.current.multiplier = timestamp + 10000; // End time
               break;
           }
           return false; // Remove item

@@ -30,7 +30,7 @@ export function PlayerNameModal({
   }, [initialName]);
 
   const handleSubmit = () => {
-    // Nama boleh kosong, akan ditangani di page.tsx
+    // onNameSubmit handles both empty and non-empty names.
     onNameSubmit(name);
   };
 
@@ -58,7 +58,7 @@ export function PlayerNameModal({
         <DialogFooter>
            <Button variant="outline" onClick={onCancel}>Lanjutkan Tanpa Nama</Button>
           <Button onClick={handleSubmit}>
-            Simpan & Lanjutkan
+            Main Sekarang
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -40,7 +40,8 @@ export default function Home() {
 
   const handleNameSet = (name: string) => {
     const newName = name.trim();
-    const finalName = newName || `Pemain-${user?.uid.substring(0, 6) || 'Anonim'}`;
+    // Use the new name, or create a default one if the input is empty
+    const finalName = newName || `Pemain-Anonim`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
     setGameState("playing");
@@ -48,19 +49,15 @@ export default function Home() {
   };
   
   const handleNameCancel = () => {
-    // If cancelled and there's no name, go back to start.
-    // If there is a name, we can proceed to play.
-    if (playerName) {
-      setGameState("playing");
-      setScore(0);
-    } else {
-      // Create a default name if none exists and user skips
-      const finalName = `Pemain-${user?.uid.substring(0, 6) || 'Anonim'}`;
-      localStorage.setItem(PLAYER_NAME_KEY, finalName);
-      setPlayerName(finalName);
-      setGameState("playing");
-      setScore(0);
+    // If user cancels and has no name yet, create a default one.
+    // If they already have a name, just proceed to the game.
+    if (!playerName) {
+        const finalName = `Pemain-Anonim`;
+        localStorage.setItem(PLAYER_NAME_KEY, finalName);
+        setPlayerName(finalName);
     }
+    setGameState("playing");
+    setScore(0);
   };
 
   const handleGameOver = (finalScore: number) => {

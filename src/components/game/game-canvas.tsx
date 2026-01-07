@@ -166,10 +166,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             const isGoodItem = item.type !== 'burntBun';
             const pullFactor = isGoodItem ? magnetStrength : -magnetStrength; // Attract or Repel
             
-            // Corrected logic:
-            // Add the pull vector to the item's position, not subtract.
-            item.x += (dx / distance) * pullFactor * -1;
-            item.y += (dy / distance) * pullFactor * -1;
+            // Corrected logic: Add the pull/push vector to the item's position.
+            item.x += (dx / distance) * pullFactor;
+            item.y += (dy / distance) * pullFactor;
         }
       }
       
@@ -294,4 +293,5 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
 export default GameCanvas;
 
+    
     

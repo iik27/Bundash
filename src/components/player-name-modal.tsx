@@ -30,7 +30,7 @@ export function PlayerNameModal({
   }, [initialName]);
 
   const handleSubmit = () => {
-    // Submit bisa dilakukan walaupun nama kosong, akan ditangani di page.tsx
+    // Nama boleh kosong, akan ditangani di page.tsx
     onNameSubmit(name);
   };
 
@@ -40,14 +40,14 @@ export function PlayerNameModal({
         <DialogHeader>
           <DialogTitle className="font-headline text-3xl">Masukkan Nama Anda</DialogTitle>
           <DialogDescription>
-            Nama ini akan ditampilkan di papan peringkat. Anda dapat mengubahnya setiap memulai permainan.
+            Nama ini akan ditampilkan di papan peringkat. Anda bisa melewati langkah ini.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-2">
           <Label htmlFor="playerName" className="sr-only">Nama Pemain</Label>
           <Input
             id="playerName"
-            placeholder="Nama Pemain Anda"
+            placeholder="Nama Pemain (opsional)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={20}
@@ -56,6 +56,7 @@ export function PlayerNameModal({
           />
         </div>
         <DialogFooter>
+           <Button variant="outline" onClick={onCancel}>Lanjutkan Tanpa Nama</Button>
           <Button onClick={handleSubmit}>
             Simpan & Lanjutkan
           </Button>

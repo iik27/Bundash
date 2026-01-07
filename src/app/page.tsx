@@ -30,22 +30,35 @@ export default function Home() {
   }, []);
 
   const handlePlayRequest = () => {
-    // Selalu tampilkan layar input nama, sesuai permintaan
-    setGameState("naming");
+    // Jika pemain belum punya nama, tampilkan modal. Jika sudah, langsung main.
+    // Ini adalah langkah transisi menuju logika Firestore.
+    if (!playerName) {
+      setGameState("naming");
+    } else {
+      setGameState("playing");
+      setScore(0);
+    }
   };
 
   const handleNameSet = (name: string) => {
     const newName = name.trim();
-    if (newName) {
-        localStorage.setItem(PLAYER_NAME_KEY, newName);
-        setPlayerName(newName);
-    }
+    // Jika pengguna memasukkan nama baru, simpan. Jika tidak, gunakan yang sudah ada.
+    const finalName = newName || `Pemain-${user?.uid.substring(0, 6) || 'Anonim'}`;
+    localStorage.setItem(PLAYER_NAME_KEY, finalName);
+    setPlayerName(finalName);
     setGameState("playing");
     setScore(0);
   };
   
   const handleNameCancel = () => {
-    setGameState("idle");
+    // Jika dibatalkan dan belum ada nama, kembali ke awal.
+    // Jika sudah ada nama, bisa langsung main.
+    if (playerName) {
+      setGameState("playing");
+      setScore(0);
+    } else {
+      setGameState("idle");
+    }
   };
 
   const handleGameOver = (finalScore: number) => {
@@ -54,6 +67,7 @@ export default function Home() {
   };
 
   const handleRestart = () => {
+    // Saat restart, kembali ke layar awal, jangan langsung main.
     setGameState("idle");
   };
   

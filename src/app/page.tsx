@@ -41,7 +41,7 @@ export default function Home() {
   const handleNameSet = (name: string) => {
     const newName = name.trim();
     // Use the new name, or create a default one if the input is empty
-    const finalName = newName || `Pemain-Anonim`;
+    const finalName = newName || `Pemain Anonim`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
     setGameState("playing");
@@ -52,7 +52,7 @@ export default function Home() {
     // If user cancels and has no name yet, create a default one.
     // If they already have a name, just proceed to the game.
     if (!playerName) {
-        const finalName = `Pemain-Anonim`;
+        const finalName = `Pemain Anonim`;
         localStorage.setItem(PLAYER_NAME_KEY, finalName);
         setPlayerName(finalName);
     }
@@ -118,3 +118,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

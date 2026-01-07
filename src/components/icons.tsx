@@ -99,4 +99,27 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
     </svg>
   );
 
+  export const FrenzyIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="hsl(var(--primary))"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+        <path d="M12 8v4" />
+        <path d="M10 10h4" />
+        <path d="M15.25 11.25a2.25 2.25 0 1 1 0 4.5h-6.5a2.25 2.25 0 1 1 0-4.5z" />
+        <path d="M14 17.5V20" />
+        <path d="M10 17.5V20" />
+        <path d="M4 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+        <path d="M20 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+        <path d="M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+        <path d="M18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+    </svg>
+  );
+
     

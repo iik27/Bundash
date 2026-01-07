@@ -7,6 +7,7 @@ import {
   BasketIcon,
   BurntBunIcon,
   ClockIcon,
+  FrenzyIcon,
   MagnetIcon,
   MexicanBunIcon,
   ScoreMultiplierIcon,
@@ -56,6 +57,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         time: <ClockIcon />,
         magnet: <MagnetIcon />,
         multiplier: <ScoreMultiplierIcon />,
+        frenzy: <FrenzyIcon />,
     };
 
     const loadedImages: { [key: string]: HTMLImageElement } = {};
@@ -100,7 +102,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     if (gameStartTimeRef.current === 0) { // Initialize game start time on the first frame
         gameStartTimeRef.current = timestamp;
     }
-    timeLeftRef.current = GAME_DURATION_MS - (timestamp - gameStartTimeRef.current);
+    const elapsedTime = timestamp - gameStartTimeRef.current;
+    timeLeftRef.current = GAME_DURATION_MS - elapsedTime;
+
 
     if (timeLeftRef.current <= 0) {
         timeLeftRef.current = 0;
@@ -121,6 +125,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     // --- Power-up Status ---
     const isMagnetActive = (activePowerUpsRef.current.magnet ?? 0) > timestamp;
+    const isFrenzyActive = (activePowerUpsRef.current.frenzy ?? 0) > timestamp;
     const scoreMultiplier = (activePowerUpsRef.current.multiplier ?? 0) > timestamp ? 2 : 1;
 
     // --- Draw Player ---
@@ -131,17 +136,34 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       ctx.arc(playerRef.current.x + playerRef.current.width / 2, playerRef.current.y + playerRef.current.height / 2, 150, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (isFrenzyActive) {
+        ctx.fillStyle = "rgba(255, 215, 0, 0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
 
     // --- Spawn items ---
-    if (gameFrameRef.current % Math.floor(spawnRateRef.current) === 0) {
+    if (isFrenzyActive) {
+        // High spawn rate for good buns during frenzy
+        if (gameFrameRef.current % 5 === 0) {
+            itemsRef.current.push({
+                x: Math.random() * (canvas.width - 50),
+                y: -50,
+                width: 50,
+                height: 50,
+                type: 'goodBun',
+              });
+        }
+    } else if (gameFrameRef.current % Math.floor(spawnRateRef.current) === 0) {
       let itemType = 'goodBun';
       const rand = Math.random();
       const burntBunChance = 0.15 + Math.min(0.1, scoreRef.current / 1000); 
 
       if (rand < burntBunChance) itemType = 'burntBun';
-      else if (rand < burntBunChance + 0.03) itemType = 'time';
-      else if (rand < burntBunChance + 0.06) itemType = 'magnet';
-      else if (rand < burntBunChance + 0.08) itemType = 'multiplier';
+      else if (rand < burntBunChance + 0.02) itemType = 'frenzy'; // frenzy chance
+      else if (rand < burntBunChance + 0.05) itemType = 'time';
+      else if (rand < burntBunChance + 0.08) itemType = 'magnet';
+      else if (rand < burntBunChance + 0.10) itemType = 'multiplier';
 
       const itemWidth = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
       const itemHeight = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
@@ -159,19 +181,17 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     itemsRef.current = itemsRef.current.filter(item => {
       let fallSpeed = gameSpeedRef.current;
       
-      if (isMagnetActive) {
+      // Magnet logic
+      const isGoodItem = item.type !== 'burntBun';
+      if (isMagnetActive && isGoodItem) {
         const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
         const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance < 150 && distance > 1) { 
             const magnetStrength = 3;
-            // Attract everything that IS NOT a burntBun, repel burntBuns.
-            const isGoodItem = item.type !== 'burntBun';
-            const pullFactor = isGoodItem ? magnetStrength : -magnetStrength;
-            
-            item.x += (dx / distance) * pullFactor;
-            item.y += (dy / distance) * pullFactor;
+            item.x += (dx / distance) * magnetStrength;
+            item.y += (dy / distance) * magnetStrength;
         }
       }
       
@@ -197,13 +217,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               scoreRef.current = Math.max(0, scoreRef.current - 1);
               break;
             case "time":
-              gameStartTimeRef.current += 12000; // Effectively adds 12 seconds
+              gameStartTimeRef.current += 5000; // Effectively adds 5 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 8000; // End time for 8 seconds
+              activePowerUpsRef.current.magnet = timestamp + 5000; // End time for 5 seconds
               break;
             case "multiplier":
-              activePowerUpsRef.current.multiplier = timestamp + 10000; // End time for 10 seconds
+              activePowerUpsRef.current.multiplier = timestamp + 8000; // End time for 8 seconds
+              break;
+            case "frenzy":
+              activePowerUpsRef.current.frenzy = timestamp + 5000; // End time for 5 seconds
               break;
           }
           return false; // Remove item
@@ -224,8 +247,13 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     let powerUpYOffset = 80;
     ctx.font = "bold 18px 'Comic Neue', cursive";
     ctx.textAlign = "left";
-
-    if (activePowerUpsRef.current.magnet > timestamp) {
+    
+    if (isFrenzyActive) {
+        ctx.fillStyle = "rgba(255, 165, 0, 0.9)";
+        ctx.fillText(`Hujan Roti!: ${Math.ceil((activePowerUpsRef.current.frenzy - timestamp)/1000)}s`, 20, powerUpYOffset);
+        powerUpYOffset += 25;
+    }
+    if (isMagnetActive) {
         ctx.fillStyle = "rgba(0, 150, 255, 0.9)";
         ctx.fillText(`Magnet: ${Math.ceil((activePowerUpsRef.current.magnet - timestamp)/1000)}s`, 20, powerUpYOffset);
         powerUpYOffset += 25;
@@ -282,7 +310,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   }, [imagesLoaded, gameLoop]);
 
   return (
-    <div className="w-full max-w-sm h-[80svh] bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden cursor-none">
+    <div className="w-full max-w-sm h-full bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden cursor-none">
       {imagesLoaded ? (
         <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="w-full h-full" />
       ) : (

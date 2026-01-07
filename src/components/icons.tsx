@@ -1,3 +1,4 @@
+
 import { cn } from "@/lib/utils";
 import type { SVGProps } from "react";
 
@@ -18,11 +19,6 @@ export const MexicanBunIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M50 43c-3.866 0-7 3.134-7 7s3.134 7 7 7 7-3.134 7-7-3.134-7-7-7z" fill="#fff" opacity=".3" />
   </svg>
 );
-
-// Note: The game-specific icons below are no longer used by game-canvas.tsx.
-// They are kept here in case you want to see the original SVG code,
-// but they can be safely removed.
-// The game now loads images directly from the /public/images/game/ folder.
 
 export const BurntBunIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg

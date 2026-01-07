@@ -2,6 +2,15 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback } from "react";
+import ReactDOMServer from "react-dom/server";
+import {
+  BasketIcon,
+  BurntBunIcon,
+  ClockIcon,
+  MagnetIcon,
+  MexicanBunIcon,
+  ScoreMultiplierIcon,
+} from "../icons";
 
 interface GameCanvasProps {
   onGameOver: (score: number) => void;
@@ -40,29 +49,29 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
   // --- Image Loading ---
   const loadImages = useCallback(() => {
-    // Define the paths to your custom images in the `public` folder.
-    const imagesToLoad = {
-      goodBun: '/images/game/mexican-bun.svg', // Example path
-      burntBun: '/images/game/burnt-bun.svg',  // Example path
-      basket: '/images/game/basket.svg',       // Example path
-      time: '/images/game/clock.svg',          // Example path
-      magnet: '/images/game/magnet.svg',         // Example path
-      multiplier: '/images/game/multiplier.svg', // Example path
+    const iconComponents: { [key: string]: React.ReactElement } = {
+        goodBun: <MexicanBunIcon />,
+        burntBun: <BurntBunIcon />,
+        basket: <BasketIcon />,
+        time: <ClockIcon />,
+        magnet: <MagnetIcon />,
+        multiplier: <ScoreMultiplierIcon />,
     };
 
     const loadedImages: { [key: string]: HTMLImageElement } = {};
-    const promises = Object.entries(imagesToLoad).map(([key, src]) => {
+    const promises = Object.entries(iconComponents).map(([key, component]) => {
       return new Promise<void>(resolve => {
+        const svgString = ReactDOMServer.renderToStaticMarkup(component);
         const img = new Image();
-        img.src = src;
+        // Use btoa for browser environments to encode the SVG string
+        img.src = `data:image/svg+xml;base64,${btoa(svgString)}`;
         img.onload = () => {
           loadedImages[key] = img;
           resolve();
         };
         img.onerror = () => {
-            console.error(`Failed to load image: ${key} from ${src}`);
-            // You might want to have a placeholder image here
-            resolve(); // Resolve anyway to not block the game
+            console.error(`Failed to load image: ${key}`);
+            resolve();
         }
       });
     });

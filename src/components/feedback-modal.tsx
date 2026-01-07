@@ -19,6 +19,7 @@ import { Card, CardContent } from "./ui/card";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import placeholderImages from "@/lib/placeholder-images.json";
+import { ScrollArea } from "./ui/scroll-area";
 
 export function FeedbackModal({
   score,
@@ -37,6 +38,8 @@ export function FeedbackModal({
   const bunOptions = [
     { id: "vanilla-bun", name: "Roti Vanilla" },
     { id: "chocolate-bun", name: "Roti Coklat" },
+    { id: "cheese-bun", name: "Roti Keju" },
+    { id: "pandan-bun", name: "Roti Pandan" },
   ];
 
   const handleSubmit = useCallback(async () => {
@@ -94,7 +97,7 @@ export function FeedbackModal({
   return (
     <Dialog open={true} onOpenChange={handleOpenChange}>
       <DialogContent 
-        className="sm:max-w-[425px] md:max-w-2xl" 
+        className="sm:max-w-[425px] md:max-w-2xl flex flex-col" 
         onInteractOutside={(e) => {
           if(isLoading) e.preventDefault();
         }}
@@ -108,36 +111,40 @@ export function FeedbackModal({
             Bantu kami berinovasi! Pilih rasa favorit (opsional) untuk mengirim skor Anda.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
-          {bunOptions.map((bun) => {
-            const imageData = placeholderImages.placeholderImages.find(p => p.id === bun.id);
-            return (
-              <Card
-                key={bun.id}
-                onClick={() => !isLoading && setSelectedBun(bun.name)}
-                className={cn(
-                  "cursor-pointer transition-all",
-                  selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
-                  isLoading ? "cursor-not-allowed opacity-60" : ""
-                )}
-              >
-                <CardContent className="p-4 flex flex-col items-center gap-2">
-                  {imageData && (
-                    <Image
-                      src={imageData.imageUrl}
-                      alt={imageData.description}
-                      width={150}
-                      height={150}
-                      className="rounded-lg object-cover"
-                      data-ai-hint={imageData.imageHint}
-                    />
+        <ScrollArea className="max-h-[60svh] md:max-h-full pr-4 -mr-4">
+          <div className="grid grid-cols-2 gap-4 py-4">
+            {bunOptions.map((bun) => {
+              const imageData = placeholderImages.placeholderImages.find(p => p.id === bun.id);
+              return (
+                <Card
+                  key={bun.id}
+                  onClick={() => !isLoading && setSelectedBun(bun.name)}
+                  className={cn(
+                    "cursor-pointer transition-all flex flex-col", // Added flex
+                    selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
+                    isLoading ? "cursor-not-allowed opacity-60" : ""
                   )}
-                  <p className="font-semibold">{bun.name}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                >
+                  <CardContent className="p-4 flex flex-col items-center gap-2 flex-grow">
+                    {imageData && (
+                      <div className="aspect-square w-full relative">
+                        <Image
+                          src={imageData.imageUrl}
+                          alt={imageData.description}
+                          fill
+                          className="rounded-lg object-cover"
+                          data-ai-hint={imageData.imageHint}
+                          sizes="(max-width: 768px) 50vw, 25vw"
+                        />
+                      </div>
+                    )}
+                    <p className="font-semibold text-center mt-2">{bun.name}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </ScrollArea>
         
         <DialogFooter>
           <Button

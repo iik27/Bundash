@@ -169,8 +169,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             const isGoodItem = item.type !== 'burntBun';
             const pullFactor = isGoodItem ? magnetStrength : -magnetStrength;
             
-            item.x += (dx / distance) * pullFactor * -1;
-            item.y += (dy / distance) * pullFactor * -1;
+            item.x += (dx / distance) * pullFactor;
+            item.y += (dy / distance) * pullFactor;
         }
       }
       

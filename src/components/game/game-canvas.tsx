@@ -206,7 +206,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     // --- Draw UI ---
     ctx.fillStyle = "hsl(var(--accent))";
-    ctx.font = "bold 30px 'Bangers', cursive";
+    ctx.font = "bold 30px 'Comic Neue', cursive";
     ctx.textAlign = "left";
     ctx.fillText(`Skor: ${scoreRef.current}`, 20, 40);
     
@@ -279,7 +279,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="w-full h-full" />
       ) : (
         <div className="w-full h-full flex items-center justify-center">
-            <p className="font-headline text-2xl text-accent">Memuat Permainan...</p>
+            <p className="font-headline text-2xl text-accent font-bold">Memuat Permainan...</p>
         </div>
       )}
     </div>
@@ -287,5 +287,3 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
-
-    

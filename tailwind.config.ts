@@ -11,7 +11,7 @@ export default {
     extend: {
       fontFamily: {
         body: ['"Comic Neue"', 'cursive'],
-        headline: ['Bangers', 'cursive'],
+        headline: ['"Comic Neue"', 'cursive'],
         code: ['monospace'],
       },
       colors: {

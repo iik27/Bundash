@@ -30,8 +30,6 @@ export default function Home() {
   }, []);
 
   const handlePlayRequest = () => {
-    // Jika pemain belum punya nama, tampilkan modal. Jika sudah, langsung main.
-    // Ini adalah langkah transisi menuju logika Firestore.
     if (!playerName) {
       setGameState("naming");
     } else {
@@ -42,7 +40,6 @@ export default function Home() {
 
   const handleNameSet = (name: string) => {
     const newName = name.trim();
-    // Jika pengguna memasukkan nama baru, simpan. Jika tidak, gunakan yang sudah ada.
     const finalName = newName || `Pemain-${user?.uid.substring(0, 6) || 'Anonim'}`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
@@ -51,13 +48,18 @@ export default function Home() {
   };
   
   const handleNameCancel = () => {
-    // Jika dibatalkan dan belum ada nama, kembali ke awal.
-    // Jika sudah ada nama, bisa langsung main.
+    // If cancelled and there's no name, go back to start.
+    // If there is a name, we can proceed to play.
     if (playerName) {
       setGameState("playing");
       setScore(0);
     } else {
-      setGameState("idle");
+      // Create a default name if none exists and user skips
+      const finalName = `Pemain-${user?.uid.substring(0, 6) || 'Anonim'}`;
+      localStorage.setItem(PLAYER_NAME_KEY, finalName);
+      setPlayerName(finalName);
+      setGameState("playing");
+      setScore(0);
     }
   };
 
@@ -67,7 +69,6 @@ export default function Home() {
   };
 
   const handleRestart = () => {
-    // Saat restart, kembali ke layar awal, jangan langsung main.
     setGameState("idle");
   };
   
@@ -86,9 +87,9 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <Header />
-      <main className="flex-1 container mx-auto p-4 flex flex-col items-center justify-center">
+      <main className="flex-1 container mx-auto p-4 flex flex-col items-center">
         {gameState === "idle" && (
-          <div className="w-full flex items-center justify-center">
+          <div className="w-full flex items-center justify-center flex-1">
             <StartScreen onPlay={handlePlayRequest} />
           </div>
         )}
@@ -101,11 +102,13 @@ export default function Home() {
         )}
         {gameState === "playing" && <GameCanvas onGameOver={handleGameOver} />}
         {gameState === "gameover" && (
-          <GameOverScreen 
-            score={score} 
-            playerName={playerName} 
-            onRestart={handleRestart}
-          />
+          <div className="w-full flex items-center justify-center flex-1">
+            <GameOverScreen 
+              score={score} 
+              playerName={playerName} 
+              onRestart={handleRestart}
+            />
+          </div>
         )}
       </main>
       <div className="fixed bottom-4 right-4">

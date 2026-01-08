@@ -97,7 +97,7 @@ export function FeedbackModal({
   return (
     <Dialog open={true} onOpenChange={handleOpenChange}>
       <DialogContent 
-        className="sm:max-w-[425px] md:max-w-2xl flex flex-col" 
+        className="sm:max-w-[425px] md:max-w-lg flex flex-col" 
         onInteractOutside={(e) => {
           if(isLoading) e.preventDefault();
         }}
@@ -120,12 +120,12 @@ export function FeedbackModal({
                   key={bun.id}
                   onClick={() => !isLoading && setSelectedBun(bun.name)}
                   className={cn(
-                    "cursor-pointer transition-all flex flex-col", // Added flex
+                    "cursor-pointer transition-all flex flex-col max-w-[120px] mx-auto w-full",
                     selectedBun === bun.name ? "ring-2 ring-primary border-primary" : "hover:shadow-md",
                     isLoading ? "cursor-not-allowed opacity-60" : ""
                   )}
                 >
-                  <CardContent className="p-4 flex flex-col items-center gap-2 flex-grow">
+                  <CardContent className="p-2 flex flex-col items-center gap-2 flex-grow">
                     {imageData && (
                       <div className="aspect-square w-full relative">
                         <Image
@@ -138,7 +138,7 @@ export function FeedbackModal({
                         />
                       </div>
                     )}
-                    <p className="font-semibold text-center mt-2">{bun.name}</p>
+                    <p className="font-semibold text-center text-sm mt-1">{bun.name}</p>
                   </CardContent>
                 </Card>
               );

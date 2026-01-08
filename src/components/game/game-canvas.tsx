@@ -11,6 +11,7 @@ import {
   MagnetIcon,
   MexicanBunIcon,
   ScoreMultiplierIcon,
+  StaleBunIcon,
 } from "../icons";
 
 interface GameCanvasProps {
@@ -53,6 +54,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     const iconComponents: { [key: string]: React.ReactElement } = {
         goodBun: <MexicanBunIcon />,
         burntBun: <BurntBunIcon />,
+        staleBun: <StaleBunIcon />,
         basket: <BasketIcon />,
         time: <ClockIcon />,
         magnet: <MagnetIcon />,
@@ -119,14 +121,19 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // --- Progressive Difficulty ---
-    gameSpeedRef.current = 2 + Math.floor(scoreRef.current / 25) * 0.5;
-    spawnRateRef.current = Math.max(20, 50 - Math.floor(scoreRef.current / 20) * 2);
-
-    // --- Power-up Status ---
+    // --- Power-up Status & Game Speed ---
     const isMagnetActive = (activePowerUpsRef.current.magnet ?? 0) > timestamp;
     const isFrenzyActive = (activePowerUpsRef.current.frenzy ?? 0) > timestamp;
+    const isSlowActive = (activePowerUpsRef.current.slow ?? 0) > timestamp;
     const scoreMultiplier = (activePowerUpsRef.current.multiplier ?? 0) > timestamp ? 2 : 1;
+
+    // --- Progressive Difficulty & Power-up Effects on Speed ---
+    if (isSlowActive) {
+        gameSpeedRef.current = 1; // Slow effect
+    } else {
+        gameSpeedRef.current = 2 + Math.floor(scoreRef.current / 25) * 0.5;
+    }
+    spawnRateRef.current = Math.max(20, 50 - Math.floor(scoreRef.current / 20) * 2);
 
     // --- Draw Player ---
     ctx.drawImage(imagesRef.current.basket, playerRef.current.x, playerRef.current.y, playerRef.current.width, playerRef.current.height);
@@ -158,15 +165,17 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       let itemType = 'goodBun';
       const rand = Math.random();
       const burntBunChance = 0.15 + Math.min(0.1, scoreRef.current / 1000); 
+      const staleBunChance = burntBunChance + 0.10; // Stale bun chance
 
       if (rand < burntBunChance) itemType = 'burntBun';
-      else if (rand < burntBunChance + 0.02) itemType = 'frenzy'; // frenzy chance
-      else if (rand < burntBunChance + 0.05) itemType = 'time';
-      else if (rand < burntBunChance + 0.08) itemType = 'magnet';
-      else if (rand < burntBunChance + 0.10) itemType = 'multiplier';
+      else if (rand < staleBunChance) itemType = 'staleBun';
+      else if (rand < staleBunChance + 0.02) itemType = 'frenzy'; 
+      else if (rand < staleBunChance + 0.05) itemType = 'time';
+      else if (rand < staleBunChance + 0.08) itemType = 'magnet';
+      else if (rand < staleBunChance + 0.10) itemType = 'multiplier';
 
-      const itemWidth = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
-      const itemHeight = itemType === 'goodBun' || itemType === 'burntBun' ? 50 : 40;
+      const itemWidth = itemType === 'goodBun' || itemType === 'burntBun' || itemType === 'staleBun' ? 50 : 40;
+      const itemHeight = itemType === 'goodBun' || itemType === 'burntBun' || itemType === 'staleBun' ? 50 : 40;
       
       itemsRef.current.push({
         x: Math.random() * (canvas.width - itemWidth),
@@ -181,7 +190,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     itemsRef.current = itemsRef.current.filter(item => {
       // --- Magnet logic ---
       if (isMagnetActive) {
-        const pullFactor = item.type === 'burntBun' ? -3 : 3; // Repel burnt buns, attract everything else
+        let pullFactor = 3; // Attract by default
+        if (item.type === 'burntBun' || item.type === 'staleBun') {
+            pullFactor = -3; // Repel bad items
+        }
+
         const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
         const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
         const distance = Math.sqrt(dx * dx + dy * dy);
@@ -214,6 +227,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
             case "burntBun":
               scoreRef.current = Math.max(0, scoreRef.current - 1);
               break;
+            case "staleBun":
+                activePowerUpsRef.current.slow = timestamp + 4000; // End time for 4 seconds
+                break;
             case "time":
               gameStartTimeRef.current += 10000; // Effectively adds 10 seconds
               break;
@@ -269,6 +285,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     if (activePowerUpsRef.current.multiplier > timestamp) {
         ctx.fillStyle = "rgba(255, 190, 0, 0.9)";
         ctx.fillText(`Skor Ganda: ${Math.ceil((activePowerUpsRef.current.multiplier - timestamp)/1000)}s`, 20, powerUpYOffset);
+        powerUpYOffset += 25;
+    }
+    if (isSlowActive) {
+        ctx.fillStyle = "rgba(128, 128, 128, 0.9)";
+        ctx.fillText(`Lambat!: ${Math.ceil((activePowerUpsRef.current.slow - timestamp)/1000)}s`, 20, powerUpYOffset);
     }
 
     gameFrameRef.current++;

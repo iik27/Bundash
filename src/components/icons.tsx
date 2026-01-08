@@ -37,6 +37,22 @@ export const BurntBunIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const StaleBunIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 100 100"
+      {...props}
+      className={cn("fill-current", props.className)}
+    >
+      <path d="M50 95c-24.853 0-45-20.147-45-45s20.147-45 45-45 45 20.147 45 45-20.147 45-45 45z" fill="#7c8c4a" />
+      <path d="M50 90c-22.091 0-40-17.909-40-40s17.909-40 40-40 40 17.909 40 40-17.909 40-40 40z" fill="#9eb05a" />
+      <path d="M50 15c-19.33 0-35 15.67-35 35 0 3.928.653 7.69 1.85 11.168C18.423 64.92 21.7 68.3 25.5 70.8c5.23 3.44 11.393 5.488 17.882 5.67A34.88 34.88 0 0050 77c19.33 0 35-15.67 35-35S69.33 15 50 15z" fill="#e8efd0" opacity=".6" />
+      <path d="M35 30c5 0 8 4 8 8s-3 8-8 8-8-4-8-8 3-8 8-8z" fill="#7c8c4a" opacity=".5" />
+      <path d="M62 45c5 0 8 4 8 8s-3 8-8 8-8-4-8-8 3-8 8-8z" fill="#7c8c4a" opacity=".5" />
+      <path d="M40 68c5 0 8 4 8 8s-3 8-8 8-8-4-8-8 3-8 8-8z" fill="#7c8c4a" opacity=".5" />
+    </svg>
+  );
+
 export const BasketIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg
       xmlns="http://www.w3.org/2000/svg"

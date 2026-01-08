@@ -29,12 +29,16 @@ export default function Home() {
     }
   }, []);
 
+  const handlePlay = () => {
+    setGameState("playing");
+    setScore(0);
+  };
+
   const handlePlayRequest = () => {
     if (!playerName) {
       setGameState("naming");
     } else {
-      setGameState("playing");
-      setScore(0);
+      handlePlay();
     }
   };
 
@@ -44,8 +48,7 @@ export default function Home() {
     const finalName = newName || `Pemain Anonim`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
-    setGameState("playing");
-    setScore(0);
+    handlePlay();
   };
   
   const handleNameCancel = () => {
@@ -56,8 +59,7 @@ export default function Home() {
         localStorage.setItem(PLAYER_NAME_KEY, finalName);
         setPlayerName(finalName);
     }
-    setGameState("playing");
-    setScore(0);
+    handlePlay();
   };
 
   const handleGameOver = (finalScore: number) => {
@@ -66,7 +68,8 @@ export default function Home() {
   };
 
   const handleRestart = () => {
-    setGameState("idle");
+    // Directly start the game again
+    handlePlay();
   };
   
   if (loading || !user) {

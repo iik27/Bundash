@@ -117,7 +117,7 @@ export default function GameOverScreen({
           ) : (
             <div className="flex flex-col items-center gap-4 w-full">
                 <Button onClick={openFeedbackModal} size="lg" className="w-full">Kirim Skor & Beri Umpan Balik</Button>
-                <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Kembali ke Menu</Button>
+                <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
             </div>
           )}
            <Button onClick={handleShare} disabled={isSharing} variant="secondary" className="w-full">

@@ -69,6 +69,10 @@ export const upsertScore = (userId: string, playerName: string, score: number) =
     // Update player name only if the new name is not an empty string.
     if (playerName && playerName.trim()) {
       existingScore.playerName = playerName.trim();
+    } else {
+        // If the new name is empty, but there was an old name, keep the old name.
+        // This prevents overwriting a valid name with an empty one.
+        existingScore.playerName = existingScore.playerName || `Pemain-${userId.substring(0,6)}`;
     }
     
     // ONLY update score if the new score is higher.
@@ -119,7 +123,7 @@ export const addFeedbackToLocalStorage = (userId: string, playerName: string, fl
   const newFeedback: Feedback = {
     id: `${userId}-${new Date().getTime()}`,
     userId,
-    playerName: playerName || `Pemain-${userId.substring(0, 6)}`,
+    playerName: playerName, // Use the provided player name directly.
     flavor,
     createdAt: new Date().toISOString(),
   };

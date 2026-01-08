@@ -180,8 +180,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // --- Update and Draw Items ---
     itemsRef.current = itemsRef.current.filter(item => {
       // --- Magnet logic ---
+      // This is now an independent block, so it can run during Frenzy mode.
       if (isMagnetActive) {
-        const pullFactor = item.type === 'burntBun' ? -3 : 3; // Negative factor for burnt buns (repel)
+        const pullFactor = item.type === 'burntBun' ? -3 : 3; // Repel burnt buns, attract everything else
         const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
         const dy = (playerRef.current.y + playerRef.current.height / 2) - (item.y + item.height / 2);
         const distance = Math.sqrt(dx * dx + dy * dy);

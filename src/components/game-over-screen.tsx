@@ -42,7 +42,8 @@ export default function GameOverScreen({
     try {
       const canvas = await html2canvas(twibbonRef.current, {
         useCORS: true,
-        backgroundColor: null, 
+        // Explicitly set background color to match the card's background
+        backgroundColor: 'hsl(40 33% 96%)',
       });
       
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -91,7 +92,7 @@ export default function GameOverScreen({
                 </div>
                 <CardTitle className="font-headline text-5xl text-accent">Permainan Selesai</CardTitle>
                 <CardDescription>Skor akhir Anda, {playerName || 'Pemain'}</CardDescription>
-                <p className="text-8xl font-bold text-primary drop-shadow-lg">{score}</p>
+                <p className="text-8xl font-bold text-primary">{score}</p>
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-4 pb-8">
                 <p className="font-bold text-accent text-xl">Baker Old: Bun Dash!</p>

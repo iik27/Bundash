@@ -216,16 +216,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               scoreRef.current = Math.max(0, scoreRef.current - 1);
               break;
             case "time":
-              gameStartTimeRef.current += 5000; // Effectively adds 5 seconds
+              gameStartTimeRef.current += 10000; // Effectively adds 10 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 5000; // End time for 5 seconds
+              activePowerUpsRef.current.magnet = timestamp + 10000; // End time for 10 seconds
               break;
             case "multiplier":
               activePowerUpsRef.current.multiplier = timestamp + 8000; // End time for 8 seconds
               break;
             case "frenzy":
-              activePowerUpsRef.current.frenzy = timestamp + 5000; // End time for 5 seconds
+              activePowerUpsRef.current.frenzy = timestamp + 7000; // End time for 7 seconds
               break;
           }
           return false; // Remove item

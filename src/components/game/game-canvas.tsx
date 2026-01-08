@@ -188,9 +188,9 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     
     // --- Update and Draw Items ---
     itemsRef.current = itemsRef.current.filter(item => {
-      // --- Magnet logic ---
+      // --- Magnet logic (runs for ALL items if magnet is active) ---
       if (isMagnetActive) {
-        let pullFactor = 3; // Attract by default
+        let pullFactor = 3; // Attract by default (for good buns and power-ups)
         if (item.type === 'burntBun' || item.type === 'staleBun') {
             pullFactor = -3; // Repel bad items
         }
@@ -228,19 +228,35 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               scoreRef.current = Math.max(0, scoreRef.current - 1);
               break;
             case "staleBun":
-                activePowerUpsRef.current.slow = timestamp + 4000; // End time for 4 seconds
+                if (activePowerUpsRef.current.slow > timestamp) {
+                    activePowerUpsRef.current.slow += 4000;
+                } else {
+                    activePowerUpsRef.current.slow = timestamp + 4000;
+                }
                 break;
             case "time":
               gameStartTimeRef.current += 10000; // Effectively adds 10 seconds
               break;
             case "magnet":
-              activePowerUpsRef.current.magnet = timestamp + 10000; // End time for 10 seconds
+              if (activePowerUpsRef.current.magnet > timestamp) {
+                activePowerUpsRef.current.magnet += 10000;
+              } else {
+                activePowerUpsRef.current.magnet = timestamp + 10000;
+              }
               break;
             case "multiplier":
-              activePowerUpsRef.current.multiplier = timestamp + 8000; // End time for 8 seconds
+              if (activePowerUpsRef.current.multiplier > timestamp) {
+                activePowerUpsRef.current.multiplier += 8000;
+              } else {
+                activePowerUpsRef.current.multiplier = timestamp + 8000;
+              }
               break;
             case "frenzy":
-              activePowerUpsRef.current.frenzy = timestamp + 7000; // End time for 7 seconds
+              if (activePowerUpsRef.current.frenzy > timestamp) {
+                activePowerUpsRef.current.frenzy += 7000;
+              } else {
+                activePowerUpsRef.current.frenzy = timestamp + 7000;
+              }
               break;
           }
           return false; // Remove item
@@ -352,5 +368,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
+
+    
 
     

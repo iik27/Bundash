@@ -180,7 +180,6 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     // --- Update and Draw Items ---
     itemsRef.current = itemsRef.current.filter(item => {
       // --- Magnet logic ---
-      // This is now an independent block, so it can run during Frenzy mode.
       if (isMagnetActive) {
         const pullFactor = item.type === 'burntBun' ? -3 : 3; // Repel burnt buns, attract everything else
         const dx = (playerRef.current.x + playerRef.current.width / 2) - (item.x + item.width / 2);
@@ -233,6 +232,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
       return item.y <= canvas.height; // Keep item if it's on screen
     });
+
+    // --- Draw Final Countdown ---
+    if (timeLeftRef.current <= 5000 && timeLeftRef.current > 0) {
+        const secondsLeft = Math.ceil(timeLeftRef.current / 1000);
+        ctx.fillStyle = "rgba(255, 0, 0, 0.4)";
+        ctx.font = "bold 250px 'Comic Neue', cursive";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(secondsLeft.toString(), canvas.width / 2, canvas.height / 2);
+    }
 
     // --- Draw UI ---
     ctx.fillStyle = "hsl(var(--accent))";

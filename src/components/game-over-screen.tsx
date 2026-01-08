@@ -79,26 +79,26 @@ export default function GameOverScreen({
     <div className="w-full max-w-md">
         <div 
             ref={twibbonRef}
-            className="bg-card text-center shadow-lg animate-in fade-in zoom-in-95 rounded-lg overflow-hidden relative border-4 border-primary/50"
+            className="bg-card text-center shadow-lg animate-in fade-in zoom-in-95 rounded-lg overflow-hidden relative border-4 border-primary/50 aspect-[9/16] w-full max-w-sm mx-auto flex items-center justify-center p-4"
         >
-            <Card className="border-0 shadow-none rounded-none bg-transparent">
+            <Card className="border-0 shadow-none rounded-none bg-transparent w-full">
             <CardHeader className="pt-8">
-                <div className="absolute top-2 left-2 w-12 h-12 opacity-30">
+                <div className="absolute top-4 left-4 w-16 h-16 opacity-20">
                     <MexicanBunIcon/>
                 </div>
-                <div className="absolute top-2 right-2 w-12 h-12 opacity-30 transform -scale-x-100">
+                <div className="absolute top-4 right-4 w-16 h-16 opacity-20 transform -scale-x-100">
                     <MexicanBunIcon/>
                 </div>
                 <CardTitle className="font-headline text-5xl text-accent">Permainan Selesai</CardTitle>
                 <CardDescription>Skor akhir Anda, {playerName || 'Pemain'}</CardDescription>
-                <p className="text-7xl font-bold text-primary drop-shadow-lg">{score}</p>
+                <p className="text-8xl font-bold text-primary drop-shadow-lg">{score}</p>
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-4 pb-8">
-                <p className="font-bold text-accent text-lg">Baker Old: Bun Dash!</p>
-                <div className="absolute bottom-2 left-2 w-12 h-12 opacity-30 transform -scale-y-100">
+                <p className="font-bold text-accent text-xl">Baker Old: Bun Dash!</p>
+                <div className="absolute bottom-4 left-4 w-16 h-16 opacity-20 transform -scale-y-100">
                     <MexicanBunIcon/>
                 </div>
-                <div className="absolute bottom-2 right-2 w-12 h-12 opacity-30 transform -scale-x-100 -scale-y-100">
+                <div className="absolute bottom-4 right-4 w-16 h-16 opacity-20 transform -scale-x-100 -scale-y-100">
                     <MexicanBunIcon/>
                 </div>
             </CardContent>

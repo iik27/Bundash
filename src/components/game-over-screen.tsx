@@ -80,7 +80,7 @@ export default function GameOverScreen({
     <div className="w-full max-w-md">
         <div 
             ref={twibbonRef}
-            className="bg-card text-center shadow-lg animate-in fade-in zoom-in-95 rounded-lg overflow-hidden relative border-4 border-primary/50 aspect-[9/16] w-full max-w-sm mx-auto flex items-center justify-center p-4"
+            className="bg-card text-center animate-in fade-in zoom-in-95 rounded-lg overflow-hidden relative border-4 border-primary/50 aspect-[9/16] w-full max-w-sm mx-auto flex items-center justify-center p-4"
         >
             <Card className="border-0 shadow-none rounded-none bg-transparent w-full">
             <CardHeader className="pt-8">

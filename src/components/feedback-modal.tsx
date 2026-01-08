@@ -1,7 +1,6 @@
 
 "use client";
 
-import Image from "next/image";
 import { useState, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +19,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import placeholderImages from "@/lib/placeholder-images.json";
 import { ScrollArea } from "./ui/scroll-area";
+import SafeImage from "./safe-image";
 
 export function FeedbackModal({
   score,
@@ -55,8 +55,6 @@ export function FeedbackModal({
     setIsLoading(true);
 
     try {
-      // Logic is now fully client-side.
-      // Directly call localStorage functions.
       upsertScore(user.uid, playerName, score);
 
       if (selectedBun) {
@@ -73,7 +71,6 @@ export function FeedbackModal({
         description: successMessage,
       });
 
-      // Trigger the parent component to close the modal and update UI
       onSubmitted();
 
     } catch (error) {
@@ -128,12 +125,11 @@ export function FeedbackModal({
                   <CardContent className="p-2 flex flex-col items-center gap-2 flex-grow">
                     {imageData && (
                       <div className="aspect-square w-full relative">
-                        <Image
+                        <SafeImage
                           src={imageData.imageUrl}
                           alt={imageData.description}
                           fill
                           className="rounded-lg object-cover"
-                          data-ai-hint={imageData.imageHint}
                           sizes="(max-width: 768px) 50vw, 25vw"
                         />
                       </div>

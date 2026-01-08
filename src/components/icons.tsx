@@ -1,6 +1,7 @@
 
 import { cn } from "@/lib/utils";
 import type { SVGProps } from "react";
+import { ImageOff } from "lucide-react";
 
 export const MexicanBunIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
@@ -122,4 +123,4 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
     </svg>
   );
 
-    
+  export { ImageOff };

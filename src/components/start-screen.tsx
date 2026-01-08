@@ -1,10 +1,11 @@
+
 "use client";
 
-import Image from "next/image";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { MexicanBunIcon } from "./icons";
 import placeholderImage from "@/lib/placeholder-images.json";
+import SafeImage from "./safe-image";
 
 export default function StartScreen({ onPlay }: { onPlay: () => void }) {
   const bunImage = placeholderImage.placeholderImages.find(p => p.id === "hero-bun");
@@ -22,15 +23,16 @@ export default function StartScreen({ onPlay }: { onPlay: () => void }) {
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
         {bunImage && (
-            <Image
-                src={bunImage.imageUrl}
-                alt={bunImage.description}
-                width={200}
-                height={200}
-                className="rounded-full object-cover border-4 border-secondary"
-                data-ai-hint={bunImage.imageHint}
-                priority
-            />
+            <div className="w-[200px] h-[200px] relative">
+              <SafeImage
+                  src={bunImage.imageUrl}
+                  alt={bunImage.description}
+                  width={200}
+                  height={200}
+                  className="rounded-full object-cover border-4 border-secondary"
+                  priority
+              />
+            </div>
         )}
         <p className="text-muted-foreground max-w-sm">
           Tangkap semua roti Baker Old yang lezat dan hindari roti yang gosong! Bantu kami memilih inovasi rasa terbaru dan sebarkan peringkat permainanmu.

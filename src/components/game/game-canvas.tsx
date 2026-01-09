@@ -222,7 +222,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       ) {
           switch (item.type) {
             case "goodBun":
-              scoreRef.current += (1 * scoreMultiplier);
+              scoreRef.current += isFrenzyActive ? 1 : (1 * scoreMultiplier);
               break;
             case "burntBun":
               scoreRef.current = Math.max(0, scoreRef.current - 1);

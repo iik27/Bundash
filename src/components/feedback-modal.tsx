@@ -154,7 +154,7 @@ export function FeedbackModal({
                 Mengirim...
               </>
             ) : (
-              "Kirim Skor"
+              selectedBun ? "Kirim Skor & Umpan Balik" : "Kirim Skor Saja"
             )}
           </Button>
         </DialogFooter>

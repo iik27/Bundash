@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import GameCanvas from "@/components/game/game-canvas";
 import Header from "@/components/header";
@@ -29,48 +29,44 @@ export default function Home() {
     }
   }, []);
 
-  const handlePlay = () => {
+  const handlePlay = useCallback(() => {
     setGameState("playing");
     setScore(0);
-  };
+  }, []);
 
-  const handlePlayRequest = () => {
+  const handlePlayRequest = useCallback(() => {
     if (!playerName) {
       setGameState("naming");
     } else {
       handlePlay();
     }
-  };
+  }, [playerName, handlePlay]);
 
-  const handleNameSet = (name: string) => {
+  const handleNameSet = useCallback((name: string) => {
     const newName = name.trim();
-    // Use the new name, or create a default one if the input is empty
     const finalName = newName || `Pemain Anonim`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
     handlePlay();
-  };
+  }, [handlePlay]);
   
-  const handleNameCancel = () => {
-    // If user cancels and has no name yet, create a default one.
-    // If they already have a name, just proceed to the game.
+  const handleNameCancel = useCallback(() => {
     if (!playerName) {
         const finalName = `Pemain Anonim`;
         localStorage.setItem(PLAYER_NAME_KEY, finalName);
         setPlayerName(finalName);
     }
     handlePlay();
-  };
+  }, [playerName, handlePlay]);
 
-  const handleGameOver = (finalScore: number) => {
+  const handleGameOver = useCallback((finalScore: number) => {
     setScore(finalScore);
     setGameState("gameover");
-  };
+  }, []);
 
-  const handleRestart = () => {
-    // Directly start the game again
+  const handleRestart = useCallback(() => {
     handlePlay();
-  };
+  }, [handlePlay]);
   
   if (loading || !user) {
     return (

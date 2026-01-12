@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    --background: 27 25% 91%; /* Light Coffee Brown */
+    --background: 27 30% 85%; /* Lighter Coffee Brown for background */
     --foreground: 25 35% 25%; /* Dark Coffee Brown */
-    --card: 27 25% 91%;
+    --card: 27 35% 91%; /* Creamy beige for cards */
     --card-foreground: 25 35% 25%;
-    --popover: 27 25% 91%;
+    --popover: 27 35% 91%;
     --popover-foreground: 25 35% 25%;
     --primary: 52 100% 49%;  /* #fedf00 -> hsl(52, 100%, 49.8%) */
     --primary-foreground: 49 70% 11%;
@@ -36,7 +36,7 @@
   .dark {
     --background: 25 35% 25%; /* Dark Coffee Brown */
     --foreground: 27 25% 91%; /* Light Coffee Brown */
-    --card: 25 35% 25%;
+    --card: 25 35% 28%; /* Darker Coffee for cards */
     --card-foreground: 27 25% 91%;
     --popover: 25 35% 25%;
     --popover-foreground: 27 25% 91%;

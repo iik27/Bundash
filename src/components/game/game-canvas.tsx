@@ -216,7 +216,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       // Collision detection
       if (
         item.y + item.height >= playerRef.current.y &&
-        item.y < playerRef.current.y + 20 &&
+        item.y < playerRef.current.y + playerRef.current.height &&
         item.x + item.width > playerRef.current.x &&
         item.x < playerRef.current.x + playerRef.current.width
       ) {
@@ -373,3 +373,6 @@ export default GameCanvas;
 
     
 
+
+
+    

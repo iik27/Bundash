@@ -60,14 +60,11 @@ export const BasketIcon = (props: SVGProps<SVGSVGElement>) => (
       {...props}
       className={cn("fill-current", props.className)}
     >
-      <path d="M99.5 35.5H10.5c-3.038 0-5.5 2.462-5.5 5.5v30c0 3.038 2.462 5.5 5.5 5.5h89c3.038 0 5.5-2.462 5.5-5.5v-30c0-3.038-2.462-5.5-5.5-5.5z" fill="#a27251"/>
-      <path d="M5 41h100v30H5z" fill="#7b563d"/>
-      <path d="M25 41v30m20-30v30m20-30v30m20-30v30" stroke="#a27251" strokeWidth="4" strokeLinecap="round"/>
-      <path d="M40 10.5c0-4.142-4.477-7.5-10-7.5s-10 3.358-10 7.5v25h20v-25z" fill="#a27251"/>
-      <path d="M80 10.5c0-4.142-4.477-7.5-10-7.5s-10 3.358-10 7.5v25h20v-25z" fill="#a27251"/>
-      <path d="M30 10.5V35m40-24.5V35" stroke="#7b563d" strokeWidth="8" strokeLinecap="round"/>
+        <path d="M96.4,25.8H13.6C7.2,25.8,2,31,2,37.4v1.8c0,4.8,3.1,9,7.4,10.6l2.1,0.8v16.8c0,5.3,4.3,9.6,9.6,9.6h69.8c5.3,0,9.6-4.3,9.6-9.6V50.5l2.1-0.8c4.3-1.6,7.4-5.7,7.4-10.6v-1.8C108,31,102.8,25.8,96.4,25.8z" fill="#a27251" />
+        <path d="M91.1,6.5C84.3,6.5,78.8,12,78.8,18.8v7h-4.8v-7C74,8.4,67.6,2,59.2,2S44.4,8.4,44.4,16.8v7h-4.8v-7c0-6.8-5.5-12.3-12.3-12.3S15,12,15,18.8v7.8l-7.2,2.7V37.4c0-4.1,3.4-7.5,7.5-7.5h82.8c4.1,0,7.5,3.4,7.5,7.5v-8.1l-7.2-2.7V18.8C99.2,12,97.9,6.5,91.1,6.5z" fill="#7b563d" />
+        <path d="M24.7,46.5v22.8m20.2-22.8v22.8m20.1-22.8v22.8m20.2-22.8v22.8" stroke="#a27251" strokeWidth="4" strokeLinecap="round" />
     </svg>
-  );
+);
 
 export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg
@@ -140,3 +137,5 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
   );
 
   export { ImageOff };
+
+    

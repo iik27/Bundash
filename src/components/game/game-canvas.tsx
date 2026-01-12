@@ -12,6 +12,8 @@ import {
   MexicanBunIcon,
   ScoreMultiplierIcon,
   StaleBunIcon,
+  BasketEnlargerIcon,
+  ConfusionBombIcon
 } from "../icons";
 
 interface GameCanvasProps {
@@ -22,8 +24,10 @@ interface GameCanvasProps {
 const GAME_DURATION_MS = 60000; // 60 seconds in milliseconds
 const CANVAS_WIDTH = 450;
 const CANVAS_HEIGHT = 800;
-const BASKET_WIDTH = 110;
+const BASKET_BASE_WIDTH = 110;
 const BASKET_HEIGHT = 77;
+const BASKET_ENLARGED_WIDTH = 165;
+
 
 const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,7 +37,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
   // --- Game State Refs ---
   // We use refs for all game state to avoid re-renders during the game loop.
-  const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - (BASKET_WIDTH / 2), y: CANVAS_HEIGHT - 100, width: BASKET_WIDTH, height: BASKET_HEIGHT });
+  const playerRef = useRef({ x: (CANVAS_WIDTH / 2) - (BASKET_BASE_WIDTH / 2), y: CANVAS_HEIGHT - 100, width: BASKET_BASE_WIDTH, height: BASKET_HEIGHT });
   const itemsRef = useRef<any[]>([]);
   const scoreRef = useRef(0);
   const timeLeftRef = useRef(GAME_DURATION_MS);
@@ -60,6 +64,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         magnet: <MagnetIcon />,
         multiplier: <ScoreMultiplierIcon />,
         frenzy: <FrenzyIcon />,
+        basketEnlarger: <BasketEnlargerIcon />,
+        confusionBomb: <ConfusionBombIcon />,
     };
 
     const loadedImages: { [key: string]: HTMLImageElement } = {};
@@ -125,7 +131,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     const isMagnetActive = (activePowerUpsRef.current.magnet ?? 0) > timestamp;
     const isFrenzyActive = (activePowerUpsRef.current.frenzy ?? 0) > timestamp;
     const isSlowActive = (activePowerUpsRef.current.slow ?? 0) > timestamp;
+    const isEnlargedActive = (activePowerUpsRef.current.enlarged ?? 0) > timestamp;
+    const isConfusedActive = (activePowerUpsRef.current.confused ?? 0) > timestamp;
     const scoreMultiplier = (activePowerUpsRef.current.multiplier ?? 0) > timestamp ? 2 : 1;
+    
+    playerRef.current.width = isEnlargedActive ? BASKET_ENLARGED_WIDTH : BASKET_BASE_WIDTH;
 
     // --- Progressive Difficulty & Power-up Effects on Speed ---
     if (isSlowActive) {
@@ -147,6 +157,10 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
         ctx.fillStyle = "rgba(255, 215, 0, 0.2)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    if (isConfusedActive) {
+        ctx.fillStyle = "rgba(128, 0, 128, 0.15)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
 
     // --- Spawn items ---
@@ -164,18 +178,27 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     } else if (gameFrameRef.current % Math.floor(spawnRateRef.current) === 0) {
       let itemType = 'goodBun';
       const rand = Math.random();
+      // Adjust chances to make space for new items
       const burntBunChance = 0.15 + Math.min(0.1, scoreRef.current / 1000); 
-      const staleBunChance = burntBunChance + 0.10; // Stale bun chance
+      const staleBunChance = burntBunChance + 0.10; 
+      const confusionBombChance = staleBunChance + 0.04;
+      const frenzyChance = confusionBombChance + 0.02;
+      const timeChance = frenzyChance + 0.03;
+      const magnetChance = timeChance + 0.03;
+      const multiplierChance = magnetChance + 0.02;
+      const basketEnlargerChance = multiplierChance + 0.03;
 
       if (rand < burntBunChance) itemType = 'burntBun';
       else if (rand < staleBunChance) itemType = 'staleBun';
-      else if (rand < staleBunChance + 0.02) itemType = 'frenzy'; 
-      else if (rand < staleBunChance + 0.05) itemType = 'time';
-      else if (rand < staleBunChance + 0.08) itemType = 'magnet';
-      else if (rand < staleBunChance + 0.10) itemType = 'multiplier';
+      else if (rand < confusionBombChance) itemType = 'confusionBomb';
+      else if (rand < frenzyChance) itemType = 'frenzy'; 
+      else if (rand < timeChance) itemType = 'time';
+      else if (rand < magnetChance) itemType = 'magnet';
+      else if (rand < multiplierChance) itemType = 'multiplier';
+      else if (rand < basketEnlargerChance) itemType = 'basketEnlarger';
 
-      const itemWidth = itemType === 'goodBun' || itemType === 'burntBun' || itemType === 'staleBun' ? 50 : 40;
-      const itemHeight = itemType === 'goodBun' || itemType === 'burntBun' || itemType === 'staleBun' ? 50 : 40;
+      const itemWidth = ['goodBun', 'burntBun', 'staleBun'].includes(itemType) ? 50 : 40;
+      const itemHeight = ['goodBun', 'burntBun', 'staleBun'].includes(itemType) ? 50 : 40;
       
       itemsRef.current.push({
         x: Math.random() * (canvas.width - itemWidth),
@@ -191,7 +214,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       // --- Magnet logic (runs for ALL items if magnet is active) ---
       if (isMagnetActive) {
         let pullFactor = 3; // Attract by default (for good buns and power-ups)
-        if (item.type === 'burntBun' || item.type === 'staleBun') {
+        if (['burntBun', 'staleBun', 'confusionBomb'].includes(item.type)) {
             pullFactor = -3; // Repel bad items
         }
 
@@ -258,6 +281,20 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
                 activePowerUpsRef.current.frenzy = timestamp + 7000;
               }
               break;
+            case "basketEnlarger":
+                if (activePowerUpsRef.current.enlarged > timestamp) {
+                    activePowerUpsRef.current.enlarged += 10000;
+                } else {
+                    activePowerUpsRef.current.enlarged = timestamp + 10000;
+                }
+                break;
+            case "confusionBomb":
+                if (activePowerUpsRef.current.confused > timestamp) {
+                    activePowerUpsRef.current.confused += 5000;
+                } else {
+                    activePowerUpsRef.current.confused = timestamp + 5000;
+                }
+                break;
           }
           return false; // Remove item
       }
@@ -288,6 +325,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
     ctx.font = "bold 18px 'Comic Neue', cursive";
     ctx.textAlign = "left";
     
+    if (isConfusedActive) {
+        ctx.fillStyle = "rgba(128, 0, 128, 0.9)";
+        ctx.fillText(`Kontrol Terbalik!: ${Math.ceil((activePowerUpsRef.current.confused - timestamp)/1000)}s`, 20, powerUpYOffset);
+        powerUpYOffset += 25;
+    }
+    if (isEnlargedActive) {
+        ctx.fillStyle = "rgba(60, 179, 113, 0.9)";
+        ctx.fillText(`Keranjang Super: ${Math.ceil((activePowerUpsRef.current.enlarged - timestamp)/1000)}s`, 20, powerUpYOffset);
+        powerUpYOffset += 25;
+    }
     if (isFrenzyActive) {
         ctx.fillStyle = "rgba(255, 165, 0, 0.9)";
         ctx.fillText(`Hujan Roti!: ${Math.ceil((activePowerUpsRef.current.frenzy - timestamp)/1000)}s`, 20, powerUpYOffset);
@@ -330,7 +377,15 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const newX = e.clientX - rect.left - playerRef.current.width / 2;
+      let newX = e.clientX - rect.left - playerRef.current.width / 2;
+
+      const isConfused = (activePowerUpsRef.current.confused ?? 0) > performance.now();
+      if(isConfused) {
+        const mouseX = e.clientX - rect.left;
+        const invertedMouseX = CANVAS_WIDTH - mouseX;
+        newX = invertedMouseX - playerRef.current.width / 2;
+      }
+      
       playerRef.current.x = Math.max(0, Math.min(newX, CANVAS_WIDTH - playerRef.current.width));
     };
     
@@ -339,7 +394,15 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const newX = e.touches[0].clientX - rect.left - playerRef.current.width / 2;
+      let newX = e.touches[0].clientX - rect.left - playerRef.current.width / 2;
+
+      const isConfused = (activePowerUpsRef.current.confused ?? 0) > performance.now();
+      if(isConfused) {
+        const touchX = e.touches[0].clientX - rect.left;
+        const invertedTouchX = CANVAS_WIDTH - touchX;
+        newX = invertedTouchX - playerRef.current.width / 2;
+      }
+
       playerRef.current.x = Math.max(0, Math.min(newX, CANVAS_WIDTH - playerRef.current.width));
     };
 
@@ -368,11 +431,3 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
-
-    
-
-    
-
-
-
-    

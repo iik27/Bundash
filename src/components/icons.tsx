@@ -56,13 +56,18 @@ export const StaleBunIcon = (props: SVGProps<SVGSVGElement>) => (
 export const BasketIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 110 77"
+      viewBox="0 0 100 70"
       {...props}
       className={cn("fill-current", props.className)}
     >
-        <path d="M96.4,25.8H13.6C7.2,25.8,2,31,2,37.4v1.8c0,4.8,3.1,9,7.4,10.6l2.1,0.8v16.8c0,5.3,4.3,9.6,9.6,9.6h69.8c5.3,0,9.6-4.3,9.6-9.6V50.5l2.1-0.8c4.3-1.6,7.4-5.7,7.4-10.6v-1.8C108,31,102.8,25.8,96.4,25.8z" fill="#a27251" />
-        <path d="M91.1,6.5C84.3,6.5,78.8,12,78.8,18.8v7h-4.8v-7C74,8.4,67.6,2,59.2,2S44.4,8.4,44.4,16.8v7h-4.8v-7c0-6.8-5.5-12.3-12.3-12.3S15,12,15,18.8v7.8l-7.2,2.7V37.4c0-4.1,3.4-7.5,7.5-7.5h82.8c4.1,0,7.5,3.4,7.5,7.5v-8.1l-7.2-2.7V18.8C99.2,12,97.9,6.5,91.1,6.5z" fill="#7b563d" />
-        <path d="M24.7,46.5v22.8m20.2-22.8v22.8m20.1-22.8v22.8m20.2-22.8v22.8" stroke="#a27251" strokeWidth="4" strokeLinecap="round" />
+        <path d="M95.6,22.2H4.4C2,22.2,0,24.2,0,26.6v23.9c0,2.4,2,4.4,4.4,4.4h91.1c2.4,0,4.4-2,4.4-4.4V26.6C100,24.2,98,22.2,95.6,22.2z" fill="#A27251"/>
+        <path d="M50,0C38.3,0,28.8,9.5,28.8,21.2v7.3h42.4v-7.3C71.2,9.5,61.7,0,50,0z" fill="#7B563D"/>
+        <path d="M8.8,22.2V6.6C8.8,3,11.8,0,15.4,0s6.6,3,6.6,6.6v15.6H8.8z" fill="#7B563D"/>
+        <path d="M91.2,22.2V6.6c0-3.6-3-6.6-6.6-6.6s-6.6,3-6.6,6.6v15.6H91.2z" fill="#7B563D"/>
+        <path d="M6.6,28.8h86.8c1.2,0,2.2,1,2.2,2.2v15.5c0,1.2-1,2.2-2.2,2.2H6.6c-1.2,0-2.2-1-2.2-2.2V31.1C4.4,29.8,5.4,28.8,6.6,28.8z" fill="#D4AC8E"/>
+        <g fill="none" stroke="#A27251" strokeWidth="3" strokeMiterlimit="10">
+            <path d="M22,28.8v19.9 M37.5,28.8v19.9 M50,28.8v19.9 M62.5,28.8v19.9 M78,28.8v19.9"/>
+        </g>
     </svg>
 );
 
@@ -136,6 +141,45 @@ export const ClockIcon = (props: SVGProps<SVGSVGElement>) => (
     </svg>
   );
 
-  export { ImageOff };
+  export const BasketEnlargerIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...props}
+    >
+        <path d="M21 15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3c0-2 2-4 4-4h10c2 0 4 2 4 4v3Z" />
+        <path d="M7 8a5 5 0 0 1 10 0" />
+        <path d="m14 12-2 3-2-3" />
+        <path d="M8 8.5 6 6" />
+        <path d="M16 8.5 18 6" />
+    </svg>
+);
 
-    
+export const ConfusionBombIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...props}
+    >
+        <circle cx="12" cy="14" r="8" />
+        <path d="m14.5 9.5-5 5" />
+        <path d="m9.5 9.5 5 5" />
+        <path d="M12 14h.01" />
+        <path d="M20 6.47a7.21 7.21 0 0 0-5.5-4.26" />
+        <path d="M12 14v-2" />
+        <path d="m4.15 7.16.85 1.14" />
+        <path d="m19 12.8.85.4" />
+    </svg>
+);
+
+  export { ImageOff };

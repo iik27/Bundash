@@ -355,7 +355,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   }, [imagesLoaded, gameLoop]);
 
   return (
-    <div className="w-full max-w-sm h-full bg-secondary/50 rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden cursor-none">
+    <div className="w-full max-w-sm h-full bg-card rounded-lg shadow-inner border-2 border-primary/20 overflow-hidden cursor-none">
       {imagesLoaded ? (
         <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="w-full h-full" />
       ) : (
@@ -372,3 +372,4 @@ export default GameCanvas;
     
 
     
+

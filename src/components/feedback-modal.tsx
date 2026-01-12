@@ -4,7 +4,7 @@
 import { useState, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { upsertScore, addFeedbackToLocalStorage } from "@/lib/local-storage";
+import { addFeedbackToLocalStorage } from "@/lib/local-storage";
 import {
   Dialog,
   DialogContent,
@@ -52,38 +52,39 @@ export function FeedbackModal({
       return;
     }
     
+    // This modal is now only for feedback. Score is saved automatically on game over.
+    if (!selectedBun) {
+        toast({
+            title: "Umpan Balik Opsional",
+            description: "Anda dapat menutup jendela ini jika tidak ingin memberi umpan balik.",
+        });
+        onSubmitted(); // Close the modal
+        return;
+    }
+    
     setIsLoading(true);
 
     try {
-      upsertScore(user.uid, playerName, score);
-
-      if (selectedBun) {
-        addFeedbackToLocalStorage(user.uid, playerName, selectedBun);
-      }
+      addFeedbackToLocalStorage(user.uid, playerName, selectedBun);
       
-      const discountCode = score > 1000 ? `BUNMASTER-${user.uid.substring(0, 4)}-${score}` : null;
-      const successMessage = discountCode 
-        ? `Anda mendapatkan diskon! Kode: ${discountCode}`
-        : `Skor untuk ${playerName} berhasil dikirim!`;
-
       toast({
-        title: "Sukses!",
-        description: successMessage,
+        title: "Terima Kasih!",
+        description: `Umpan balik untuk ${selectedBun} telah diterima.`,
       });
 
       onSubmitted();
 
     } catch (error) {
-      console.error("Failed to save to localStorage", error);
+      console.error("Failed to save feedback to localStorage", error);
       toast({
-        title: "Gagal Mengirim Skor",
+        title: "Gagal Mengirim Umpan Balik",
         description: "Terjadi kesalahan saat menyimpan data.",
         variant: "destructive",
       });
     } finally {
       setIsLoading(false);
     }
-  }, [user, score, playerName, selectedBun, onSubmitted, toast]);
+  }, [user, playerName, selectedBun, onSubmitted, toast]);
   
   const handleOpenChange = (open: boolean) => {
     if (!open && !isLoading) {
@@ -103,9 +104,9 @@ export function FeedbackModal({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-headline text-3xl">Kirim Skor & Beri Umpan Balik</DialogTitle>
+          <DialogTitle className="font-headline text-3xl">Beri Umpan Balik</DialogTitle>
           <DialogDescription>
-            Bantu kami berinovasi! Pilih rasa favorit (opsional) untuk mengirim skor Anda.
+            Bantu kami berinovasi! Pilih rasa favorit Anda (opsional). Skor Anda sudah disimpan.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[60svh] md:max-h-full pr-4 -mr-4">
@@ -154,7 +155,7 @@ export function FeedbackModal({
                 Mengirim...
               </>
             ) : (
-              selectedBun ? "Kirim Skor & Umpan Balik" : "Kirim Skor Saja"
+              selectedBun ? "Kirim Umpan Balik" : "Tutup"
             )}
           </Button>
         </DialogFooter>

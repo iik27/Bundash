@@ -12,6 +12,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Shield } from "lucide-react";
+import { upsertScore, upsertPlayerName } from "@/lib/local-storage";
+
 
 type GameState = "idle" | "naming" | "playing" | "gameover";
 const PLAYER_NAME_KEY = "bakerOldPlayerName";
@@ -47,8 +49,12 @@ export default function Home() {
     const finalName = newName || `Pemain Anonim`;
     localStorage.setItem(PLAYER_NAME_KEY, finalName);
     setPlayerName(finalName);
+    // If user already exists, update their name in the DB as well
+    if (user) {
+        upsertPlayerName(user.uid, finalName);
+    }
     handlePlay();
-  }, [handlePlay]);
+  }, [handlePlay, user]);
   
   const handleNameCancel = useCallback(() => {
     if (!playerName) {
@@ -62,7 +68,11 @@ export default function Home() {
   const handleGameOver = useCallback((finalScore: number) => {
     setScore(finalScore);
     setGameState("gameover");
-  }, []);
+    // Automatically save score to prevent manipulation
+    if (user) {
+      upsertScore(user.uid, playerName, finalScore);
+    }
+  }, [user, playerName]);
 
   const handleRestart = useCallback(() => {
     handlePlay();

@@ -22,12 +22,10 @@ export default function GameOverScreen({
 }) {
   const { toast } = useToast();
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [scoreHasBeenSubmitted, setScoreHasBeenSubmitted] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const twibbonRef = useRef<HTMLDivElement>(null);
 
-  const handleScoreSubmission = () => {
-    setScoreHasBeenSubmitted(true);
+  const handleFeedbackSubmitted = () => {
     setShowFeedbackModal(false);
   };
 
@@ -42,7 +40,6 @@ export default function GameOverScreen({
     try {
       const canvas = await html2canvas(twibbonRef.current, {
         useCORS: true,
-        // Explicitly set background color to match the card's background
         backgroundColor: 'hsl(40 33% 96%)',
       });
       
@@ -107,20 +104,14 @@ export default function GameOverScreen({
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-3">
-          {scoreHasBeenSubmitted ? (
-              <div className="flex flex-col items-center gap-4 w-full">
-                <p className="text-lg text-green-700 dark:text-green-400">Skor Anda telah dikirim!</p>
-                <Link href="/leaderboard" passHref>
-                    <Button className="w-full">Lihat Papan Peringkat</Button>
-                </Link>
-                <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
-              </div>
-          ) : (
-            <div className="flex flex-col items-center gap-4 w-full">
-                <Button onClick={openFeedbackModal} size="lg" className="w-full">Kirim Skor & Beri Umpan Balik</Button>
-                <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
-            </div>
-          )}
+          <p className="text-lg text-green-700 dark:text-green-400">Skor Anda telah disimpan!</p>
+          <div className="flex flex-col items-center gap-4 w-full">
+            <Button onClick={openFeedbackModal} size="lg" className="w-full">Beri Umpan Balik (Opsional)</Button>
+            <Button onClick={onRestart} variant="outline" size="lg" className="w-full">Main Lagi</Button>
+            <Link href="/leaderboard" passHref className="w-full">
+              <Button variant="secondary" className="w-full">Lihat Papan Peringkat</Button>
+            </Link>
+          </div>
            <Button onClick={handleShare} disabled={isSharing} variant="secondary" className="w-full">
             {isSharing ? <Loader2 className="animate-spin" /> : <Share2 />}
             Bagikan Hasil
@@ -131,7 +122,7 @@ export default function GameOverScreen({
         <FeedbackModal 
           score={score} 
           playerName={playerName} 
-          onSubmitted={handleScoreSubmission} 
+          onSubmitted={handleFeedbackSubmitted} 
         />
       )}
     </div>

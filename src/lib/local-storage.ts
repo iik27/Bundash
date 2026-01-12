@@ -34,8 +34,6 @@ const getFromStorage = <T>(key: string, defaultValue: T): T => {
   if (!isBrowser) return defaultValue;
   try {
     const json = localStorage.getItem(key);
-    // If the key doesn't exist, json will be null, and we return defaultValue.
-    // This "automatically" creates our database structure in memory.
     return json ? JSON.parse(json) : defaultValue;
   } catch (error) {
     console.error(`Could not parse ${key} from localStorage`, error);
@@ -56,33 +54,26 @@ const saveToStorage = <T>(key: string, data: T) => {
 // --- Score Functions (Object-based Logic) ---
 
 /**
- * Updates an existing score or inserts a new one if the user doesn't exist.
- * This function acts as an "upsert".
+ * Updates an existing score or inserts a new one.
+ * This is now called automatically on game over.
  */
 export const upsertScore = (userId: string, playerName: string, score: number) => {
-  // Get the current database object, or an empty object if it doesn't exist.
   const scoresDB = getFromStorage<ScoreDatabase>(LEADERBOARD_KEY, {});
   const existingScore = scoresDB[userId];
 
   if (existingScore) {
-    // Player exists.
-    // Update player name only if the new name is not an empty string.
-    if (playerName && playerName.trim()) {
-      existingScore.playerName = playerName.trim();
-    } else {
-        // If the new name is empty, but there was an old name, keep the old name.
-        // This prevents overwriting a valid name with an empty one.
-        existingScore.playerName = existingScore.playerName || `Pemain-${userId.substring(0,6)}`;
-    }
+    // Player exists. Use existing name if new one is empty.
+    const finalPlayerName = playerName.trim() || existingScore.playerName || `Pemain-${userId.substring(0, 6)}`;
     
     // ONLY update score if the new score is higher.
     if (score > existingScore.score) {
       existingScore.score = score;
-      existingScore.createdAt = new Date().toISOString(); // Update timestamp on new high score
+      existingScore.createdAt = new Date().toISOString();
     }
+    existingScore.playerName = finalPlayerName;
     scoresDB[userId] = existingScore;
   } else {
-    // New player, add them to the database object.
+    // New player, add them.
     const newScore: Score = {
       id: `${userId}-${new Date().getTime()}`,
       userId,
@@ -93,16 +84,28 @@ export const upsertScore = (userId: string, playerName: string, score: number) =
     scoresDB[userId] = newScore;
   }
 
-  // Save the entire updated database object back to localStorage.
   saveToStorage(LEADERBOARD_KEY, scoresDB);
+};
+
+/**
+ * Updates only the player's name if they exist.
+ * Used when a player sets their name for the first time.
+ */
+export const upsertPlayerName = (userId: string, playerName: string) => {
+    const scoresDB = getFromStorage<ScoreDatabase>(LEADERBOARD_KEY, {});
+    const existingScore = scoresDB[userId];
+
+    if (existingScore && playerName.trim()) {
+        existingScore.playerName = playerName.trim();
+        scoresDB[userId] = existingScore;
+        saveToStorage(LEADERBOARD_KEY, scoresDB);
+    }
 };
 
 export const getLeaderboardFromLocalStorage = (): Score[] => {
   const scoresDB = getFromStorage<ScoreDatabase>(LEADERBOARD_KEY, {});
-  // Convert the object of scores into an array.
   const scoresArray = Object.values(scoresDB);
 
-  // Sort by score descending, then by date ascending for tie-breaking.
   return scoresArray.sort((a, b) => {
     if (b.score !== a.score) {
       return b.score - a.score;
@@ -111,7 +114,6 @@ export const getLeaderboardFromLocalStorage = (): Score[] => {
   });
 };
 
-// Alias for clarity in admin page.
 export const getAllScores = (): Score[] => {
     return getLeaderboardFromLocalStorage();
 };
@@ -123,7 +125,7 @@ export const addFeedbackToLocalStorage = (userId: string, playerName: string, fl
   const newFeedback: Feedback = {
     id: `${userId}-${new Date().getTime()}`,
     userId,
-    playerName: playerName, // Use the provided player name directly.
+    playerName: playerName,
     flavor,
     createdAt: new Date().toISOString(),
   };
@@ -133,6 +135,5 @@ export const addFeedbackToLocalStorage = (userId: string, playerName: string, fl
 
 export const getAllFeedback = (): Feedback[] => {
   const feedback = getFromStorage<Feedback[]>(FEEDBACK_KEY, []);
-  // Sort by most recent first.
   return feedback.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };

@@ -431,3 +431,5 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 };
 
 export default GameCanvas;
+
+    

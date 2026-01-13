@@ -66,7 +66,7 @@ export const zzfx = (...params: (number | undefined)[]) => {
       L.connect(P);
       P.connect(x.destination);
       P.gain.value = 0;
-      const F = (n?: number, v?: number, t = 0) => {
+      const F = (n: AudioParam, v: number, t = 0) => {
         if (n) {
           n.setValueAtTime(v!, x.currentTime + t);
         }
@@ -121,7 +121,7 @@ export const zzfx = (...params: (number | undefined)[]) => {
       I *= 2e4;
       m = m < 0 ? o - m : o + m;
       q = q < 0 ? B + q : B - q;
-      F(L.gain, 0, o - 0.1);
+      F(L.gain, 0, Math.max(0, o - 0.1));
       F(L.gain, 1, o);
       F(C.gain, 0, B + 0.1);
       F(C.gain, V, B);
@@ -144,8 +144,8 @@ export const zzfx = (...params: (number | undefined)[]) => {
           S.buffer = D;
           S.loop = true;
           S.connect(G);
-          F(S.playbackRate, H / 2 / W, m - 0.1);
-          S.start(m - 0.1);
+          F(S.playbackRate, H / 2 / W, Math.max(0, m - 0.1));
+          S.start(Math.max(0, m - 0.1));
           F(S.playbackRate, H / W, m);
           F(S.playbackRate, H / W / (t[g] ** 2), q);
           F(S.playbackRate, 0, q + 0.1);
@@ -155,7 +155,7 @@ export const zzfx = (...params: (number | undefined)[]) => {
         const v = K / J;
         const T = x.createOscillator();
         const f = x.createGain();
-        const S = [1, I, -I][h % 3] / J;
+        const S = ([1, I, -I][h % 3] || 0) / J;
         T.connect(f);
         f.connect(G);
         F(T.frequency, Z + S * K, o);
@@ -181,7 +181,7 @@ export const zzfx = (...params: (number | undefined)[]) => {
         T.start(o);
         T.stop(N || B + 0.1);
         if (K == J - 1) {
-          b(d, t[0], t[1], t[2], 1);
+          b(d, t[0] || 0, t[1] || 0, t[2] || 0, 1);
         }
       }
     };

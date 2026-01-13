@@ -19,9 +19,6 @@ type ZzFXWindow = Window & {
     zzfxX?: AudioContext;
 }
 
-const zzfxWindow = window as ZzFXWindow;
-
-
 /**
  * @param volume
  * @param randomness
@@ -45,6 +42,12 @@ const zzfxWindow = window as ZzFXWindow;
  * @param tremolo
  */
 export const zzfx = (...params: (number | undefined)[]) => {
+  // Guard against SSR
+  if (typeof window === 'undefined') {
+    return;
+  }
+  const zzfxWindow = window as ZzFXWindow;
+
   if (!zzfxWindow.zzfx) {
     zzfxWindow.zzfxV = 0.3; // volume
     zzfxWindow.zzfx = (...t) => {

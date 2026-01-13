@@ -3,7 +3,7 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import ReactDOMServer from "react-dom/server";
-import useSound from 'use-sound';
+import { zzfx } from "@/lib/zzfx";
 import {
   BasketIcon,
   BurntBunIcon,
@@ -54,11 +54,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   // Single state to manage loading
   const [imagesLoaded, setImagesLoaded] = useState(false);
 
-  // --- Sound Effects ---
-  const [playCatch] = useSound('/sounds/catch.mp3', { volume: 0.7 });
-  const [playPowerUp] = useSound('/sounds/powerup.mp3', { volume: 0.8 });
-  const [playPowerDown] = useSound('/sounds/powerdown.mp3', { volume: 0.8 });
-  const [playHurt] = useSound('/sounds/hurt.mp3', { volume: 0.7 });
+  // --- Sound Effects (ZzFX) ---
+  const playCatch = () => zzfx(...[,,90,,.01,.03,1,1.5,,-0.3,-0.7,.1,,.1,,.1,.01]); // Catch sound
+  const playPowerUp = () => zzfx(...[,,520,.01,.08,.32,1,1.92,1.8,,450,.19,.17,,,.04,.48,.09,.15]); // Power-up sound
+  const playPowerDown = () => zzfx(...[,,120,.03,.02,.17,4,.4,1,,,,,.1,,.4,.07]); // Power-down sound
+  const playHurt = () => zzfx(...[1.5,,130,.02,.02,.08,2,2.1,-9.5,,,,,.1,,.4,,.06]); // Hurt sound
 
   // --- Image Loading ---
   const loadImages = useCallback(() => {
@@ -373,7 +373,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     gameFrameRef.current++;
     animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, [onGameOver, playCatch, playPowerUp, playPowerDown, playHurt]);
+  }, [onGameOver]);
 
   // --- Effect to start and stop the game loop ---
   useEffect(() => {

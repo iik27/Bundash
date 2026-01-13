@@ -3,6 +3,7 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import ReactDOMServer from "react-dom/server";
+import useSound from 'use-sound';
 import {
   BasketIcon,
   BurntBunIcon,
@@ -52,6 +53,12 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   
   // Single state to manage loading
   const [imagesLoaded, setImagesLoaded] = useState(false);
+
+  // --- Sound Effects ---
+  const [playCatch] = useSound('/sounds/catch.mp3', { volume: 0.7 });
+  const [playPowerUp] = useSound('/sounds/powerup.mp3', { volume: 0.8 });
+  const [playPowerDown] = useSound('/sounds/powerdown.mp3', { volume: 0.8 });
+  const [playHurt] = useSound('/sounds/hurt.mp3', { volume: 0.7 });
 
   // --- Image Loading ---
   const loadImages = useCallback(() => {
@@ -246,9 +253,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
           switch (item.type) {
             case "goodBun":
               scoreRef.current += isFrenzyActive ? 1 : (1 * scoreMultiplier);
+              playCatch();
               break;
             case "burntBun":
               scoreRef.current = Math.max(0, scoreRef.current - 1);
+              playHurt();
               break;
             case "staleBun":
                 if (activePowerUpsRef.current.slow > timestamp) {
@@ -256,9 +265,11 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
                 } else {
                     activePowerUpsRef.current.slow = timestamp + 4000;
                 }
+                playPowerDown();
                 break;
             case "time":
               gameStartTimeRef.current += 10000; // Effectively adds 10 seconds
+              playPowerUp();
               break;
             case "magnet":
               if (activePowerUpsRef.current.magnet > timestamp) {
@@ -266,6 +277,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               } else {
                 activePowerUpsRef.current.magnet = timestamp + 10000;
               }
+              playPowerUp();
               break;
             case "multiplier":
               if (activePowerUpsRef.current.multiplier > timestamp) {
@@ -273,6 +285,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               } else {
                 activePowerUpsRef.current.multiplier = timestamp + 8000;
               }
+              playPowerUp();
               break;
             case "frenzy":
               if (activePowerUpsRef.current.frenzy > timestamp) {
@@ -280,6 +293,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
               } else {
                 activePowerUpsRef.current.frenzy = timestamp + 7000;
               }
+              playPowerUp();
               break;
             case "basketEnlarger":
                 if (activePowerUpsRef.current.enlarged > timestamp) {
@@ -287,6 +301,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
                 } else {
                     activePowerUpsRef.current.enlarged = timestamp + 10000;
                 }
+                playPowerUp();
                 break;
             case "confusionBomb":
                 if (activePowerUpsRef.current.confused > timestamp) {
@@ -294,6 +309,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
                 } else {
                     activePowerUpsRef.current.confused = timestamp + 5000;
                 }
+                playPowerDown();
                 break;
           }
           return false; // Remove item
@@ -357,7 +373,7 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
 
     gameFrameRef.current++;
     animationFrameId.current = requestAnimationFrame(gameLoop);
-  }, [onGameOver]);
+  }, [onGameOver, playCatch, playPowerUp, playPowerDown, playHurt]);
 
   // --- Effect to start and stop the game loop ---
   useEffect(() => {

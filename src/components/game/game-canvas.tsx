@@ -55,8 +55,8 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ onGameOver }) => {
   const [imagesLoaded, setImagesLoaded] = useState(false);
 
   // --- Sound Effects (ZzFX) ---
-  const playCatch = () => zzfx(...[1,,925,.04,.03,.02,1,.3,5.7,,-99,.01,.01,,,,.08]); // Short, clear "bloop"
-  const playPowerUp = () => zzfx(...[1.1,,720,.01,.2,.5,1,1.5,,,,,,.1,,.4,.14]); // Cheerful, sparkling arpeggio
+  const playCatch = () => zzfx(...[,,667,.02,.06,0,1,0,9,,65,.07,,,,,,.77]); // Short, clear "bloop"
+  const playPowerUp = () => zzfx(...[.9,,505,.01,,.39,,,,2,-3,.74,,,,,,.8,.47,,100]); // Cheerful, sparkling arpeggio
   const playPowerDown = () => zzfx(...[1.1,,160,.03,.2,.3,4,.9,-9,-9.1,,,,.2,.02,,.5,.08]); // Downward slide
   const playHurt = () => zzfx(...[1.2,,220,.01,,.1,3,2,-5,,,,,,,,.01]); // Short buzz/hit
 
